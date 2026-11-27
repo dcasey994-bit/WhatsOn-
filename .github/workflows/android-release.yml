@@ -160,6 +160,32 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      # Straight to the Internal testing track, so testers get the update
+      # without anyone downloading and re-uploading the bundle. Skipped until the
+      # PLAY_SERVICE_ACCOUNT_JSON secret exists (docs/play-auto-upload.md).
+      # Closed testing and production stay a deliberate click in Play Console.
+      - name: Check for Play upload credentials
+        id: play
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$PLAY_JSON" ]; then echo "upload=true" >> "$GITHUB_OUTPUT"
+          else echo "No PLAY_SERVICE_ACCOUNT_JSON secret: skipping the Play upload."; fi
+
+      - name: Upload to Play (Internal testing)
+        if: steps.play.outputs.upload == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: uk.whatsonapp.app
+          releaseFiles: apps/web/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          # While the store listing has never been reviewed, Play may only
+          # accept drafts; set PLAY_RELEASE_STATUS=draft (a repo variable) and
+          # press Roll out in Play Console until it has been.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+          releaseName: ${{ env.VERSION_NAME }} (${{ inputs.version_code || github.run_number }})
+
       - name: Summary
         run: |
           echo "### Release bundle ready" >> $GITHUB_STEP_SUMMARY
@@ -167,4 +193,8 @@ jobs:
           echo "- versionName: \`${{ env.VERSION_NAME }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- versionCode: \`${{ inputs.version_code || github.run_number }}\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Download it from Artifacts below and upload in the Play Console." >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.play.outputs.upload }}" = "true" ]; then
+            echo "Uploaded to Play → Internal testing (status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }})." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Download it from Artifacts below and upload in the Play Console." >> $GITHUB_STEP_SUMMARY
+          fi
