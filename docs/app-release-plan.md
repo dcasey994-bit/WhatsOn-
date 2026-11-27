@@ -13,13 +13,13 @@ into testers' hands.
 
 - [x] **[Me]** Fix the Android CI failure (withdrawn SDK `tools` package)
 - [x] **[Me]** Confirm the Android debug build passes again
-- [ ] **[You]** GitHub → repo Settings → Secrets and variables → Actions →
+- [x] **[You]** GitHub → repo Settings → Secrets and variables → Actions →
       **Variables** → `VITE_CARTO_KEY` = `cb1_58m7_1_17cb36f5782f25c561c47d7d`
-- [ ] **[You]** Apple Developer → Identifiers → `uk.whatsonapp.app` → tick
+- [x] **[You]** Apple Developer → Identifiers → `uk.whatsonapp.app` → tick
       **Sign in with Apple** → regenerate the App Store provisioning profile →
       base64 it and replace the `IOS_PROVISIONING_PROFILE_B64` secret
       (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("profile.mobileprovision")) | Set-Clipboard`)
-- [ ] **[You]** Supabase → Authentication → Providers → Apple → add
+- [x] **[You]** Supabase → Authentication → Providers → Apple → add
       `uk.whatsonapp.app` to **Authorized Client IDs**
 
 **Done when:** the Android debug build is green and the secrets above are set.
@@ -34,13 +34,13 @@ into testers' hands.
       address with app version and platform filled in
 - [x] **[Me]** Show the app version in Settings, so testers can say which
       build they are on
-- [ ] **[Me]** Native Google sign-in in the apps, so Google's screen stops
+- [x] **[Me]** Native Google sign-in in the apps, so Google's screen stops
       saying "supabase.co"
-  - [ ] **[You]** Google Cloud → Credentials → create an **Android** OAuth
+  - [x] **[You]** Google Cloud → Credentials → create an **Android** OAuth
         client (package `uk.whatsonapp.app` + the SHA-1 of the Play app
         signing key, from Play Console → App integrity) and an **iOS** client
         (bundle `uk.whatsonapp.app`); send me both client IDs
-  - [ ] **[You]** Supabase → Google provider → add those client IDs to
+  - [x] **[You]** Supabase → Google provider → add those client IDs to
         **Authorized Client IDs**
 - [ ] **[Me]** Crash and error reporting (Sentry, free tier)
   - [ ] **[You]** Create a free Sentry account and project; send me the DSN
@@ -62,7 +62,7 @@ phone browser, and nothing on the phone-sized pages has changed by accident.
 - [x] **[Me]** Watch both runs and fix anything that fails
 - [x] **[Me]** Android uploads itself to Play → Internal testing (keyless,
       `docs/play-auto-upload.md`; first automatic release 1.1.0 (7), 27 Nov)
-- [ ] **[You]** iOS: wait for the build to finish processing in App Store
+- [x] **[You]** iOS: wait for the build to finish processing in App Store
       Connect → TestFlight
 - [ ] **[You]** Install both on your own phones and run the test checklist
       below. Anything wrong → back to Stage 2, then I release 1.1.1.
@@ -95,7 +95,7 @@ phone browser, and nothing on the phone-sized pages has changed by accident.
 **App Store / TestFlight**
 - [ ] **[You]** TestFlight → Test Information: feedback email, privacy policy
       URL, short "what to test" note, the same reviewer test account
-- [ ] **[Me]** Write the "what to test" note and Beta App Review notes
+- [x] **[Me]** Write the "what to test" note and Beta App Review notes (`docs/testflight-notes.md`)
 
 ## Stage 5 — Testers
 
