@@ -1,6 +1,16 @@
 # WhatsOn? — Project Notes
 
-## Repo layout
+## Working with Dan
+- **Whenever Dan has something to do, give full-depth, click-by-click
+  instructions** — never "do X in Y" shorthand or "as before". Every time:
+  the exact site/URL, every menu, tab and button name in order, exactly what
+  to type or paste (in a code block), what he should see when it worked, and
+  what to send back. Number the steps, group them by site, say roughly how
+  long each part takes, and cover the likely snags (a screen that looks
+  different, a greyed-out button). Repeat the full steps even if they were
+  given earlier in the conversation.
+- He uses **Windows** (PowerShell, not bash) and Chrome.
+
 - `apps/web/` — the React app (this is where `npm run dev` / `npm install` are run from)
 - `apps/web/netlify/functions/` — serverless functions (Stripe webhook)
 - `supabase/migrations/` — numbered SQL migrations, run in order in the Supabase SQL editor
