@@ -60,8 +60,8 @@ phone browser, and nothing on the phone-sized pages has changed by accident.
 - [x] **[Me]** Push `release/android-version` and `release/ios-version` at
       `1.1.0` (once Stage 1 is done) — that starts both release builds
 - [x] **[Me]** Watch both runs and fix anything that fails
-- [ ] **[You]** Android: download the `.aab` from the run's Artifacts and
-      upload it in Play Console → Testing → Closed testing
+- [x] **[Me]** Android uploads itself to Play → Internal testing (keyless,
+      `docs/play-auto-upload.md`; first automatic release 1.1.0 (7), 27 Nov)
 - [ ] **[You]** iOS: wait for the build to finish processing in App Store
       Connect → TestFlight
 - [ ] **[You]** Install both on your own phones and run the test checklist
@@ -113,6 +113,10 @@ phone browser, and nothing on the phone-sized pages has changed by accident.
       Apply for production
 
 ## Later (not needed for testing)
+
+- **By February 2027:** declare trader status in Play Console (EU Digital
+  Services Act) or Google removes the app. As a trader your address, phone
+  and email are shown publicly in the EU — use a business address.
 
 - **By April 2027:** Apple will only accept builds made with the iOS 27 SDK
   (Xcode 27). 1.1.0 was built with iOS 26.5 and uploaded with a warning. When
