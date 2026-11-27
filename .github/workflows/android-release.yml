@@ -198,7 +198,20 @@ jobs:
           API=https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PKG
           UPLOAD=https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PKG
           AAB=android/app/build/outputs/bundle/release/app-release.aab
-          call() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
+          # Prints Google's error message on failure instead of a bare status code.
+          call() {
+            local out code
+            out=$(mktemp)
+            code=$(curl -sS -o "$out" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$@")
+            if [ "${code:0:1}" != "2" ]; then
+              echo "::error::Play API returned $code: $(jq -r '.error.message // .' "$out" 2>/dev/null || cat "$out")" >&2
+              if [ "$code" = "403" ]; then
+                echo "::error::Usually: the play-uploader account has not been given access to WhatsOn? in Play Console (Users and permissions → App permissions), or it was added less than ~24h ago. See docs/play-auto-upload.md." >&2
+              fi
+              return 1
+            fi
+            cat "$out"
+          }
 
           # An "edit" is Play's transaction: nothing changes until it is committed.
           EDIT=$(call -X POST "$API/edits" | jq -r .id)
