@@ -57,9 +57,9 @@ phone browser, and nothing on the phone-sized pages has changed by accident.
 
 ## Stage 3 — Build 1.1.0
 
-- [ ] **[Me]** Push `release/android-version` and `release/ios-version` at
+- [x] **[Me]** Push `release/android-version` and `release/ios-version` at
       `1.1.0` (once Stage 1 is done) — that starts both release builds
-- [ ] **[Me]** Watch both runs and fix anything that fails
+- [x] **[Me]** Watch both runs and fix anything that fails
 - [ ] **[You]** Android: download the `.aab` from the run's Artifacts and
       upload it in Play Console → Testing → Closed testing
 - [ ] **[You]** iOS: wait for the build to finish processing in App Store
@@ -113,6 +113,11 @@ phone browser, and nothing on the phone-sized pages has changed by accident.
       Apply for production
 
 ## Later (not needed for testing)
+
+- **By April 2027:** Apple will only accept builds made with the iOS 27 SDK
+  (Xcode 27). 1.1.0 was built with iOS 26.5 and uploaded with a warning. When
+  GitHub's macOS runners ship Xcode 27, raise the version check in
+  `.github/workflows/ios-release.yml` ("Select Xcode").
 
 - Push notifications ("your saved event is tonight")
 - App Store public release and Play production (after testing)
