@@ -48,6 +48,33 @@ the Play signing key), or step 2.
 
 ---
 
+## 0b. Apps: Google's native sheet (free, in the code)
+
+`src/lib/nativeGoogle.js` signs in with the phone's own Google sheet
+(@capgo/capacitor-social-login) and hands the ID token to Supabase, the same
+way the website button does — so the apps stop naming supabase.co too. Until a
+platform is set up it falls back to the Custom Tab redirect.
+
+All in Google Cloud project **whatson-498719**, APIs & Services → Credentials:
+
+1. **Android** — two OAuth clients of type *Android*, package
+   `uk.whatsonapp.app`, one with the **App signing key** SHA-1 and one with the
+   **Upload key** SHA-1 (both in Play Console → App integrity → App signing).
+   Their ids are not used anywhere: Google matches the app by fingerprint, and
+   the token's audience is the *web* client id, which the builds already carry.
+   **Release Android only after these exist** — without them the sheet fails
+   with `[28444] Developer console is not set up correctly` rather than falling
+   back.
+2. **iOS** — one OAuth client of type *iOS*, bundle `uk.whatsonapp.app`. Put
+   its id in the GitHub repo variable `VITE_GOOGLE_IOS_CLIENT_ID`; the iOS build
+   then turns native sign-in on and registers the reversed id as a URL scheme.
+3. **Supabase** → Authentication → Providers → Google → **Client IDs**: add the
+   iOS client id after the web one (comma-separated). Leave **Skip nonce
+   checks** off — both platforms pass the nonce.
+
+If the OAuth consent screen is still in *Testing*, only accounts listed as
+test users can sign in.
+
 ## 1. Brand the consent screen (free, ~5 minutes)
 
 Worth doing whichever route follows, and it may improve the screen on its own.

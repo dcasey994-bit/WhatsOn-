@@ -33,8 +33,11 @@ export default function SignInPage() {
     setLoading(provider)
     setError(null)
     try {
-      await signIn(provider)
-      // Supabase redirects the browser — no navigate() needed
+      const outcome = await signIn(provider)
+      // Supabase redirects the browser, or (native Google) the auth state
+      // change signs them in — no navigate() needed. Closing Google's sheet
+      // just puts the button back.
+      if (outcome === 'cancelled') setLoading(null)
     } catch (err) {
       setError(authErrorMessage(err))
       setLoading(null)

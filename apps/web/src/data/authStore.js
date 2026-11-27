@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase.js'
 import { isNative, isIOS, authRedirectUrl, emailRedirectUrl } from '../lib/platform.js'
 import { makeNonce } from '../lib/nonce.js'
+import { hasNativeGoogle, nativeGoogleIdToken } from '../lib/nativeGoogle.js'
 
 let listeners = []
 
@@ -40,7 +41,18 @@ function storeUser(supabaseUser, role = 'customer') {
 // which is exactly what Capacitor renders the app in. So natively we open the
 // consent screen in a Custom Tab — real Chrome, which Google accepts — and pick
 // the result back up via the deep link handled in initNativeAuthBridge().
+//
+// Google in the apps uses the native sheet instead, once its client id is
+// built in (lib/nativeGoogle.js): no Custom Tab, and Google's screen names the
+// app rather than supabase.co. The Custom Tab stays as the fallback.
 export async function signIn(provider) {
+  if (provider === 'google' && hasNativeGoogle()) {
+    const got = await nativeGoogleIdToken()
+    if (!got) return 'cancelled'   // closed the sheet: not an error
+    await signInWithGoogleCredential(got.idToken, got.rawNonce)
+    return 'signed-in'
+  }
+
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {

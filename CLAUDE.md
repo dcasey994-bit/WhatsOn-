@@ -63,6 +63,10 @@
   and `signInWithIdToken`, so Google's screen names whatsonapp.uk, not
   supabase.co. Needs `VITE_GOOGLE_CLIENT_ID`; without it, and in the native apps,
   it is the redirect flow. Setup: `docs/google-sign-in-domain.md` step 0.
+- **Google in the apps** uses the native sheet (`src/lib/nativeGoogle.js`,
+  @capgo/capacitor-social-login) + `signInWithIdToken`, falling back to the
+  Custom Tab redirect. Android needs Android OAuth clients (package + SHA-1) in
+  Google Cloud; iOS needs `VITE_GOOGLE_IOS_CLIENT_ID` (repo variable). Step 0b.
 - Tables: `saved_events`, `going_events`, `venues`, `events` (RLS enabled); schema in `supabase/migrations/001_schema.sql`
 - **Repeating events** are ordinary event rows sharing a `series_id` (migration 015),
   one per date, so nothing that lists events needs to know about them. Dates come

@@ -153,6 +153,11 @@ jobs:
           VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
           # A variable, not a secret: the key is public in every map tile URL.
           VITE_CARTO_KEY: ${{ vars.VITE_CARTO_KEY }}
+          # Google client ids are public (they ship inside every app). The web one
+          # is the token audience on Android; iOS also needs its own. A repo
+          # variable overrides. Without the iOS one, iPhone keeps the redirect.
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID || '861737469179-npnfd7qsfukkh2ofvipql2h8rgvvu0vv.apps.googleusercontent.com' }}
+          VITE_GOOGLE_IOS_CLIENT_ID: ${{ vars.VITE_GOOGLE_IOS_CLIENT_ID }}
         run: npm run build
 
       # Generated fresh every run rather than committed. There is no Mac here to
@@ -223,6 +228,8 @@ jobs:
       # that is silent or confusing if it is missing.
       - name: Configure Info.plist
         working-directory: apps/web/ios/App/App
+        env:
+          IOS_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_IOS_CLIENT_ID }}
         run: |
           PLIST=Info.plist
           set_key() { /usr/libexec/PlistBuddy -c "Delete :$1" "$PLIST" 2>/dev/null || true
@@ -238,6 +245,24 @@ jobs:
           # Version the store shows, and the build number it dedupes on.
           set_key CFBundleShortVersionString string "${{ env.VERSION_NAME }}"
           set_key CFBundleVersion            string "$BUILD_NUMBER"
+
+          # URL schemes the app answers to.
+          # - uk.whatsonapp.app: the OAuth redirect (NATIVE_AUTH_REDIRECT in
+          #   lib/platform.js) that brings a Custom Tab sign-in back into the
+          #   app. Missing until 1.1.1, so Google sign-in on iPhone could open
+          #   and never return.
+          # - the iOS Google client id reversed: how Google's native sheet
+          #   hands back. Only when that id is set (lib/nativeGoogle.js).
+          /usr/libexec/PlistBuddy -c "Delete :CFBundleURLTypes" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string uk.whatsonapp.app" "$PLIST"
+          if [ -n "$IOS_GOOGLE_CLIENT_ID" ]; then
+            REVERSED=$(echo "$IOS_GOOGLE_CLIENT_ID" | awk -F. '{for(i=NF;i>0;i--) printf "%s%s",$i,(i>1?".":"")}')
+            /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:1 string $REVERSED" "$PLIST"
+            echo "Google sign-in URL scheme: $REVERSED"
+          fi
 
           # The app uses only HTTPS and the platform's own TLS, which is exempt.
           # Declaring it here avoids being asked on every single upload.

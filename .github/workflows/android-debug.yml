@@ -92,6 +92,11 @@ jobs:
           VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
           # A variable, not a secret: the key is public in every map tile URL.
           VITE_CARTO_KEY: ${{ vars.VITE_CARTO_KEY }}
+          # Google client ids are public (they ship inside every app). The web one
+          # is the token audience on Android; iOS also needs its own. A repo
+          # variable overrides. Without the iOS one, iPhone keeps the redirect.
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID || '861737469179-npnfd7qsfukkh2ofvipql2h8rgvvu0vv.apps.googleusercontent.com' }}
+          VITE_GOOGLE_IOS_CLIENT_ID: ${{ vars.VITE_GOOGLE_IOS_CLIENT_ID }}
         run: npm run build
 
       - name: Copy web build into the native project
