@@ -11,6 +11,7 @@
   given earlier in the conversation.
 - They use **Windows** (PowerShell, not bash) and Chrome.
 
+## Repo layout
 - `apps/web/` — the React app (this is where `npm run dev` / `npm install` are run from)
 - `apps/web/netlify/functions/` — serverless functions (Stripe webhook)
 - `supabase/migrations/` — numbered SQL migrations, run in order in the Supabase SQL editor
