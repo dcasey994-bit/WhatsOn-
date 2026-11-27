@@ -1,4 +1,4 @@
-# 1.1.0 rebuilt 27 Nov 2026 to test the automatic Play upload (retry: play-uploader added)
+# 1.1.1 released 27 Nov 2026: native Google sign-in, iOS sign-in return link
 # Changing this file and pushing starts the Android release build — see README.md.
 # The one line that is not a comment is the version.
-1.1.0
+1.1.1

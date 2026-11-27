@@ -77,7 +77,7 @@
 - **Google in the apps** uses the native sheet (`src/lib/nativeGoogle.js`,
   @capgo/capacitor-social-login) + `signInWithIdToken`, falling back to the
   Custom Tab redirect. Android needs Android OAuth clients (package + SHA-1) in
-  Google Cloud; iOS needs `VITE_GOOGLE_IOS_CLIENT_ID` (repo variable). Step 0b.
+  Google Cloud; iOS client id `861737469179-aaj1p2l1fmk7qk98s0g1s2d855dch93o` is built in via the workflows (a `VITE_GOOGLE_IOS_CLIENT_ID` repo variable overrides). Step 0b.
 - Tables: `saved_events`, `going_events`, `venues`, `events` (RLS enabled); schema in `supabase/migrations/001_schema.sql`
 - **Repeating events** are ordinary event rows sharing a `series_id` (migration 015),
   one per date, so nothing that lists events needs to know about them. Dates come

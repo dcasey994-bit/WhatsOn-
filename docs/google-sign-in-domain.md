@@ -66,7 +66,8 @@ All in Google Cloud project **whatson-498719**, APIs & Services → Credentials:
    with `[28444] Developer console is not set up correctly` rather than falling
    back.
 2. **iOS** — one OAuth client of type *iOS*, bundle `uk.whatsonapp.app`. Put
-   its id in the GitHub repo variable `VITE_GOOGLE_IOS_CLIENT_ID`; the iOS build
+   its id in the workflows' `VITE_GOOGLE_IOS_CLIENT_ID` default (currently
+   `861737469179-aaj1p2l1fmk7qk98s0g1s2d855dch93o`); the iOS build
    then turns native sign-in on and registers the reversed id as a URL scheme.
 3. **Supabase** → Authentication → Providers → Google → **Client IDs**: add the
    iOS client id after the web one (comma-separated). Leave **Skip nonce

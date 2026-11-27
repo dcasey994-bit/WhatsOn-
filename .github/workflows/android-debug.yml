@@ -94,9 +94,9 @@ jobs:
           VITE_CARTO_KEY: ${{ vars.VITE_CARTO_KEY }}
           # Google client ids are public (they ship inside every app). The web one
           # is the token audience on Android; iOS also needs its own. A repo
-          # variable overrides. Without the iOS one, iPhone keeps the redirect.
+          # variable overrides either.
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID || '861737469179-npnfd7qsfukkh2ofvipql2h8rgvvu0vv.apps.googleusercontent.com' }}
-          VITE_GOOGLE_IOS_CLIENT_ID: ${{ vars.VITE_GOOGLE_IOS_CLIENT_ID }}
+          VITE_GOOGLE_IOS_CLIENT_ID: ${{ vars.VITE_GOOGLE_IOS_CLIENT_ID || '861737469179-aaj1p2l1fmk7qk98s0g1s2d855dch93o.apps.googleusercontent.com' }}
         run: npm run build
 
       - name: Copy web build into the native project
