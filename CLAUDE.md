@@ -19,8 +19,10 @@
 - **App releases start from a commit.** Changing `release/android-version` or
   `release/ios-version` and pushing runs that platform's release workflow
   (Claude cannot press "Run workflow" — the GitHub App has no Actions
-  permission). Android releases to Play Internal testing (or, without the
-  `PLAY_SERVICE_ACCOUNT_JSON` secret, leaves an `.aab` to upload by hand); iOS
+  permission). Android releases to Play Internal testing, signing in
+  keylessly via Workload Identity Federation (`PLAY_WIF_PROVIDER` and
+  `PLAY_SERVICE_ACCOUNT` repo variables; without them it leaves an `.aab` to
+  upload by hand — docs/play-auto-upload.md); iOS
   uploads to TestFlight. iOS runs on macOS at 10× the minutes, so bump it only
   when an iPhone build is wanted. Use `[skip ci]` to push those files without
   building. See `release/README.md`.

@@ -25,6 +25,11 @@ on:
 jobs:
   bundle:
     runs-on: ubuntu-latest
+    # id-token lets the job prove to Google that it is this repo's workflow,
+    # which is how the Play upload signs in without a key file.
+    permissions:
+      contents: read
+      id-token: write
 
     defaults:
       run:
@@ -161,30 +166,52 @@ jobs:
           retention-days: 90
 
       # Straight to the Internal testing track, so testers get the update
-      # without anyone downloading and re-uploading the bundle. Skipped until the
-      # PLAY_SERVICE_ACCOUNT_JSON secret exists (docs/play-auto-upload.md).
-      # Closed testing and production stay a deliberate click in Play Console.
-      - name: Check for Play upload credentials
-        id: play
-        env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$PLAY_JSON" ]; then echo "upload=true" >> "$GITHUB_OUTPUT"
-          else echo "No PLAY_SERVICE_ACCOUNT_JSON secret: skipping the Play upload."; fi
+      # without anyone downloading and re-uploading the bundle. Closed testing
+      # and production stay a deliberate click in Play Console.
+      #
+      # Signs in without a key file: Google trusts this repository's workflow
+      # directly (Workload Identity Federation). Skipped until the
+      # PLAY_WIF_PROVIDER and PLAY_SERVICE_ACCOUNT variables exist — see
+      # docs/play-auto-upload.md.
+      - name: Sign in to Google Play
+        id: gauth
+        if: vars.PLAY_WIF_PROVIDER != '' && vars.PLAY_SERVICE_ACCOUNT != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WIF_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
 
       - name: Upload to Play (Internal testing)
-        if: steps.play.outputs.upload == 'true'
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: uk.whatsonapp.app
-          releaseFiles: apps/web/android/app/build/outputs/bundle/release/app-release.aab
-          track: internal
-          # While the store listing has never been reviewed, Play may only
-          # accept drafts; set PLAY_RELEASE_STATUS=draft (a repo variable) and
-          # press Roll out in Play Console until it has been.
-          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
-          releaseName: ${{ env.VERSION_NAME }} (${{ inputs.version_code || github.run_number }})
+        if: steps.gauth.outcome == 'success'
+        env:
+          TOKEN: ${{ steps.gauth.outputs.access_token }}
+          # While the store listing has never been reviewed Play may only take
+          # drafts: set the PLAY_RELEASE_STATUS variable to "draft" and press
+          # Roll out in Play Console until it has been.
+          STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+          RELEASE_NAME: ${{ env.VERSION_NAME }} (${{ inputs.version_code || github.run_number }})
+        run: |
+          set -euo pipefail
+          PKG=uk.whatsonapp.app
+          API=https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PKG
+          UPLOAD=https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PKG
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          call() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@"; }
+
+          # An "edit" is Play's transaction: nothing changes until it is committed.
+          EDIT=$(call -X POST "$API/edits" | jq -r .id)
+          echo "Edit $EDIT"
+          VC=$(call -X POST -H "Content-Type: application/octet-stream" \
+                 --data-binary @"$AAB" "$UPLOAD/edits/$EDIT/bundles?uploadType=media" | jq -r .versionCode)
+          echo "Uploaded versionCode $VC"
+          jq -n --arg n "$RELEASE_NAME" --arg vc "$VC" --arg st "$STATUS" \
+            '{track:"internal", releases:[{name:$n, versionCodes:[$vc], status:$st}]}' > track.json
+          call -X PUT -H "Content-Type: application/json" --data @track.json "$API/edits/$EDIT/tracks/internal" >/dev/null
+          call -X POST "$API/edits/$EDIT:commit" >/dev/null
+          echo "Released $RELEASE_NAME to Internal testing ($STATUS)."
+          echo "uploaded=true" >> "$GITHUB_ENV"
 
       - name: Summary
         run: |
@@ -193,7 +220,7 @@ jobs:
           echo "- versionName: \`${{ env.VERSION_NAME }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- versionCode: \`${{ inputs.version_code || github.run_number }}\`" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          if [ "${{ steps.play.outputs.upload }}" = "true" ]; then
+          if [ "${uploaded:-}" = "true" ]; then
             echo "Uploaded to Play → Internal testing (status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }})." >> $GITHUB_STEP_SUMMARY
           else
             echo "Download it from Artifacts below and upload in the Play Console." >> $GITHUB_STEP_SUMMARY
