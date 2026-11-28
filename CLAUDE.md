@@ -89,6 +89,14 @@
   come from `get_venue_event_stats`, which only answers members of that venue.
 - Venue public profile fields: `cover_image_url`, `about` (≤500), `instagram` (bare
   handle), `opening_hours` (free text ≤200).
+- **Auth emails** go through **Resend** (custom SMTP in Supabase → `smtp.resend.com`,
+  sender `WhatsOn? <no-reply@whatsonapp.uk>`), with branded templates for Confirm
+  signup, Reset password and Change email (`docs/email-setup.md`). Supabase's own
+  sender is limited to a few emails an hour — never switch back to it.
+- **whatsonapp.uk is registered and its DNS hosted at Cloudflare** (not Netlify).
+  DNS changes go in Cloudflare → whatsonapp.uk → DNS → Records; records for
+  Netlify must be grey-cloud "DNS only". Resend's records were added by its
+  Cloudflare auto-configure.
 - Env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) in `.env` locally and Netlify env settings.
 
 ## Stripe (subscriptions)

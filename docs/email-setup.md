@@ -5,9 +5,12 @@ emails an hour, from `noreply@mail.app.supabase.io`, and often lands in spam.
 Real users need custom SMTP. We use **Resend** (free: 3,000 emails a month,
 100 a day) sending as `hello@whatsonapp.uk` / `no-reply@whatsonapp.uk`.
 
-Setup: Resend account → add domain → DNS records → API key → Supabase SMTP
-settings → templates below. Full steps are in the conversation that set it up;
-the parts worth keeping are here.
+**Done 28 Nov 2026.** Resend domain `whatsonapp.uk` (Ireland, eu-west-1),
+verified via Resend's Cloudflare auto-configure; a sending-only API key named
+"Supabase" is the SMTP password. Templates below are live.
+
+If a template change seems ignored, wait a minute or two: Supabase takes a
+moment to pick up a saved template.
 
 ## Supabase SMTP settings
 
