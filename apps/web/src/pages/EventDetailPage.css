@@ -13,7 +13,7 @@
 }
 
 .detail-hero.has-image {
-  padding-top: 160px;
+  padding-top: calc(160px + var(--safe-top));
   background-size: cover;
   background-position: center;
 }

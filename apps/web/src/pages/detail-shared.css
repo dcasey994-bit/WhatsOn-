@@ -10,9 +10,12 @@
   background: var(--bg);
 }
 
-/* Hero band sitting behind the absolute back button */
+/* Hero band sitting behind the absolute back button.
+   These pages have no header, so they reach under the iPhone status bar
+   (viewport-fit=cover); --safe-top keeps the button and title clear of the
+   clock. It is 0 on Android and in browsers, so nothing moves there. */
 .detail-hero-base {
-  padding: 60px 20px 24px;
+  padding: calc(60px + var(--safe-top)) 20px 24px;
   position: relative;
 }
 
@@ -25,8 +28,8 @@
 
 .back-btn {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: calc(16px + var(--safe-top));
+  left: calc(16px + var(--safe-left));
   font-size: 14px;
   font-weight: 600;
   color: #ffffff;

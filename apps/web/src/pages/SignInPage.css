@@ -4,7 +4,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 60px 24px 48px;
+  padding: calc(60px + var(--safe-top)) 24px 48px;
   position: relative;
   overflow: hidden;
   background: var(--bg);
