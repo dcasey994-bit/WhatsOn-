@@ -343,6 +343,20 @@ export async function openBillingPortal(venue) {
   window.location.href = body.url
 }
 
+// Delete a venue with its events, team and saves (delete_venue(), migration
+// 016). Admins only. Refused while a Stripe subscription is live, because
+// deleting the venue would not stop the billing.
+export async function deleteVenue(venueId) {
+  const { error } = await supabase.rpc('delete_venue', { vid: venueId })
+  if (!error) return
+  if (error.code === 'P0003') {
+    throw new Error('This venue still has an active subscription. Cancel it first under Manage subscription at whatsonapp.uk, then delete the venue.')
+  }
+  if (error.code === '42501') throw new Error('Only a venue admin can delete it.')
+  if (error.code === 'P0002') throw new Error('This venue has already been deleted.')
+  throw error
+}
+
 // ── Venue member management ───────────────────────────────────────────────
 
 // Returns [{user_id, email, role, created_at}] for a venue (admin only)

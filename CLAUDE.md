@@ -87,6 +87,16 @@
   `record_event_view` RPC from the event page — once per browser per day, never
   for the venue's own team or the preview route). Views, saves and going per event
   come from `get_venue_event_stats`, which only answers members of that venue.
+- `saved_events.event_id` / `going_events.event_id` are **uuid with a foreign key to
+  events** (migration 016). Until then they were integer in the live database,
+  so no save or "going" since events moved into the database was ever stored.
+- **Deleting a venue** goes through the `delete_venue()` RPC (admins only; events,
+  team, saves and goings cascade). It refuses while a Stripe subscription is
+  live — deleting the row would not stop the billing. UI: bottom of the venue's
+  Edit screen.
+- **Safe areas**: use `--safe-top` etc. (index.css), never `env()` directly — on
+  Android they come from Capacitor's `--safe-area-inset-*`, which older WebViews
+  need. Pages without `<Header>` must pad their own top by `--safe-top`.
 - Venue public profile fields: `cover_image_url`, `about` (≤500), `instagram` (bare
   handle), `opening_hours` (free text ≤200).
 - **Auth emails** go through **Resend** (custom SMTP in Supabase → `smtp.resend.com`,

@@ -453,3 +453,109 @@
   margin-top: -10px;
   align-self: stretch;
 }
+
+/* ── Delete venue ─────────────────────────────────────────────────────────── */
+.vm-danger {
+  margin-top: 32px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+}
+
+.vm-danger-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--danger);
+  margin-bottom: 6px;
+}
+
+.vm-danger-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.vm-danger-list {
+  margin: -6px 0 12px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  list-style: disc;
+}
+
+/* Inside the edit form, whose labels are uppercase flex columns. */
+.vm-danger .vm-danger-confirm {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-muted);
+}
+
+.vm-danger .vm-danger-confirm strong {
+  color: var(--text);
+}
+
+.vm-danger-confirm input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+}
+
+.vm-danger-confirm input:focus {
+  border-color: var(--danger);
+}
+
+.vm-danger-error {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--danger);
+}
+
+.vm-danger-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.vm-danger-btn,
+.vm-danger-cancel {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.vm-danger-btn {
+  width: 100%;
+  color: #fff;
+  background: var(--danger);
+}
+
+.vm-danger-cancel {
+  color: var(--text);
+  background: var(--surface-tint);
+}
+
+.vm-danger-btn:disabled,
+.vm-danger-cancel:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

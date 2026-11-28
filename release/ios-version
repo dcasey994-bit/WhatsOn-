@@ -1,4 +1,4 @@
-# 1.1.4 released 28 Nov 2026: profile button can no longer be pushed off the header
+# 1.1.5 released 28 Nov 2026: delete venue, saves stored properly, Android status bar
 # Changing this file and pushing starts the iOS release build — see README.md.
 # The one line that is not a comment is the version.
-1.1.4
+1.1.5

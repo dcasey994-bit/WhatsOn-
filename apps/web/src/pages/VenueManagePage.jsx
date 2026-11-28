@@ -7,7 +7,7 @@ import {
   createEvent, updateEvent, deleteEvent, uploadEventImage,
   getSubscriptionState, trialDaysLeft, startCheckout, openBillingPortal,
   fetchVenueMembers, addVenueMember, removeVenueMember, updateMemberRole,
-  updateVenue, normalizeWebsite, normalizeInstagram,
+  updateVenue, normalizeWebsite, normalizeInstagram, deleteVenue,
   createEventSeries, updateEventSeriesFrom, deleteEventSeriesFrom, fetchVenueEventStats,
 } from '../data/eventsStore.js'
 import { REPEAT_OPTIONS, describeRepeat, repeatDates, defaultUntil, maxUntil } from '../data/recurrence.js'
@@ -644,6 +644,12 @@ export default function VenueManagePage() {
               {savingVenue ? 'Saving…' : 'Save changes'}
             </button>
           </form>
+
+          <DeleteVenueZone
+            venue={venue}
+            eventCount={upcomingEvents.length + pastEvents.length}
+            onDeleted={() => { reloadEvents(); navigate(VENUE_HOME, { replace: true }) }}
+          />
         </div>
       </div>
     )
@@ -949,5 +955,76 @@ function AudienceTotals({ stats }) {
       ))}
       <p className="vm-totals-note">Across all your events so far. Views by your own team aren't counted.</p>
     </div>
+  )
+}
+
+// Deleting a venue is the one thing on this page that cannot be undone, so it
+// sits apart at the bottom of the edit screen and asks for the venue's name.
+function DeleteVenueZone({ venue, eventCount, onDeleted }) {
+  const [confirming, setConfirming] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState(null)
+  const matches = typed.trim().toLowerCase() === venue.name.trim().toLowerCase()
+
+  async function handleDelete() {
+    setDeleting(true)
+    setError(null)
+    try {
+      await deleteVenue(venue.id)
+      onDeleted()
+    } catch (err) {
+      setError(err.message || 'Could not delete the venue. Please try again.')
+      setDeleting(false)
+    }
+  }
+
+  function cancel() {
+    setConfirming(false)
+    setTyped('')
+    setError(null)
+  }
+
+  return (
+    <section className="vm-danger">
+      <h4 className="vm-danger-title">Delete venue</h4>
+      {!confirming ? (
+        <>
+          <p className="vm-danger-text">
+            Removes {venue.name} from WhatsOn? for good, with all its events and its team. This cannot be undone.
+          </p>
+          <button type="button" className="vm-danger-btn" onClick={() => setConfirming(true)}>
+            Delete this venue
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="vm-danger-text">This will permanently remove:</p>
+          <ul className="vm-danger-list">
+            <li>The venue and its public page</li>
+            {eventCount > 0 && (
+              <li>{eventCount === 1 ? 'Its 1 event' : `All ${eventCount} of its events`}, past and upcoming</li>
+            )}
+            <li>Your team's access, and anyone's saves of its events</li>
+          </ul>
+          <label className="vm-danger-confirm">
+            Type <strong>{venue.name}</strong> to confirm
+            <input
+              value={typed}
+              onChange={e => setTyped(e.target.value)}
+              autoComplete="off"
+              placeholder={venue.name}
+            />
+          </label>
+          {error && <p className="vm-danger-error">{error}</p>}
+          <div className="vm-danger-actions">
+            <button type="button" className="vm-danger-cancel" onClick={cancel} disabled={deleting}>Cancel</button>
+            <button type="button" className="vm-danger-btn" onClick={handleDelete} disabled={!matches || deleting}>
+              {deleting ? 'Deleting…' : 'Delete for ever'}
+            </button>
+          </div>
+        </>
+      )}
+    </section>
   )
 }
