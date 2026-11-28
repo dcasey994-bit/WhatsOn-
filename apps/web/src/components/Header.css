@@ -19,9 +19,14 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
+  /* Shrinks, so a long venue name can never push the profile button (the
+     only way to switch mode) off the right edge. */
+  flex: 1;
+  min-width: 0;
 }
 
 .brand-name {
+  flex-shrink: 0;
   font-size: 22px;
   font-weight: 900;
   color: var(--accent);
@@ -32,12 +37,18 @@
   font-size: 14px;
   color: var(--text-muted);
   font-weight: 500;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .avatar-wrap {
