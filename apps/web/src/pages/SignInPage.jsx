@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import {
   signIn, signInWithApple, signInWithGoogleCredential, signInWithPassword, signUpWithEmail,
-  wasAccountDeleted, clearDeletedNotice,
+  wasAccountDeleted, clearDeletedNotice, requestPasswordReset,
 } from '../data/authStore.js'
 import { authErrorMessage, isAppleCancellation } from '../data/authErrors.js'
 import { hasAppleSignIn } from '../lib/platform.js'
@@ -26,6 +26,11 @@ export default function SignInPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [sent, setSent] = useState(false)
+  // "Forgot password?": a third state of the email form. Also opened by the
+  // reset page's "Send a new link" when a link has expired.
+  const location = useLocation()
+  const [forgot, setForgot] = useState(() => Boolean(location.state?.forgot))
+  const [resetSent, setResetSent] = useState(false)
   // Falls back to the redirect button if Google's script will not load
   const [useGoogleButton, setUseGoogleButton] = useState(hasGoogleIdentityButton)
 
@@ -68,6 +73,33 @@ export default function SignInPage() {
       setError(authErrorMessage(err))
       setLoading(null)
     }
+  }
+
+  async function handleForgotSubmit(e) {
+    e.preventDefault()
+    if (!email.trim()) return
+    setLoading('email')
+    setError(null)
+    try {
+      await requestPasswordReset(email)
+      setResetSent(true)
+    } catch (err) {
+      setError(authErrorMessage(err))
+    }
+    setLoading(null)
+  }
+
+  function openForgot() {
+    setForgot(true)
+    setResetSent(false)
+    setError(null)
+    setShowEmail(true)
+  }
+
+  function closeForgot() {
+    setForgot(false)
+    setResetSent(false)
+    setError(null)
   }
 
   async function handleEmailSubmit(e) {
@@ -131,6 +163,41 @@ export default function SignInPage() {
             <strong>{email}</strong><br />
             Click it to finish creating your account.
           </p>
+        ) : forgot ? (
+          resetSent ? (
+            <>
+              <p className="signin-sent">
+                ✉️ If there's an account for<br />
+                <strong>{email.trim()}</strong>,<br />
+                we've sent it a link to choose a new password.
+              </p>
+              <button type="button" className="signin-back" onClick={closeForgot}>
+                ← Back to sign in
+              </button>
+            </>
+          ) : (
+            <form className="signin-email-form" onSubmit={handleForgotSubmit}>
+              <p className="signin-form-title">Reset your password</p>
+              <p className="signin-form-hint">Enter your email and we'll send you a link to choose a new one.</p>
+              <input
+                type="email"
+                className="signin-email-input"
+                placeholder="you@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+                autoFocus
+                required
+              />
+              <button type="submit" className="signin-btn signin-email-submit" disabled={!!loading}>
+                {loading === 'email' ? <span className="spinner spinner-dark" /> : null}
+                Send reset link
+              </button>
+              <button type="button" className="signin-back" onClick={closeForgot}>
+                ← Back to sign in
+              </button>
+            </form>
+          )
         ) : showEmail ? (
           <form className="signin-email-form" onSubmit={handleEmailSubmit}>
             <input
@@ -160,6 +227,11 @@ export default function SignInPage() {
               {loading === 'email' ? <span className="spinner spinner-dark" /> : null}
               {isSignUp ? 'Create account' : 'Sign in'}
             </button>
+            {!isSignUp && (
+              <button type="button" className="signin-forgot" onClick={openForgot}>
+                Forgot password?
+              </button>
+            )}
             <button
               type="button"
               className="signin-toggle"

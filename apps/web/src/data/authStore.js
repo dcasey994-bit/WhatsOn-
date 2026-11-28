@@ -156,6 +156,32 @@ export async function signUpWithEmail(email, password) {
   return !data.session
 }
 
+// Send a password reset email. Supabase answers the same whether or not the
+// address has an account, so this cannot be used to find out who is signed up.
+//
+// The email links to /reset-password with a one-time token_hash (see the Reset
+// Password template in docs/email-setup.md), not the default PKCE ?code= link.
+// A PKCE link only works in the browser that asked for it, and someone asking
+// from the app opens the email in their phone's browser, or on a laptop.
+export async function requestPasswordReset(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${emailRedirectUrl()}/reset-password`,
+  })
+  if (error) throw error
+}
+
+// Exchange the token from the reset email for a session, so the password can
+// be changed. Throws if the link has expired or already been used.
+export async function verifyPasswordResetToken(tokenHash) {
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+  if (error) throw error
+}
+
+export async function setNewPassword(password) {
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) throw error
+}
+
 export async function signOut() {
   await supabase.auth.signOut()
   localStorage.removeItem('whatson_user')

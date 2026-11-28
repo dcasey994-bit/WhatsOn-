@@ -55,6 +55,11 @@ Body:
 
 ### Reset password
 
+The button links to our own `/reset-password` page with a one-time
+`token_hash`, not `{{ .ConfirmationURL }}`: Supabase's default link only works
+in the browser that asked for the reset, and people ask from the app and open
+the email elsewhere. `ResetPasswordPage.jsx` exchanges the token.
+
 Subject:
 ```
 Reset your WhatsOn? password
@@ -67,7 +72,7 @@ Body:
     <div style="font-size:28px;font-weight:900;letter-spacing:-0.5px;margin-bottom:24px"><span style="color:#00ff88">Whats</span><span style="color:#ffffff">On</span><span style="color:#00ff88">?</span></div>
     <h1 style="font-size:20px;margin:0 0 12px">Reset your password</h1>
     <p style="font-size:15px;line-height:1.5;color:#c9c9d6;margin:0 0 24px">Someone asked to reset the password for this account. If it was you, tap the button to choose a new one.</p>
-    <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#00ff88;color:#0f0f14;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:10px">Choose a new password</a>
+    <a href="https://whatsonapp.uk/reset-password?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;background:#00ff88;color:#0f0f14;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:10px">Choose a new password</a>
     <p style="font-size:12px;line-height:1.5;color:#8888aa;margin:24px 0 0">Didn't ask for this? Ignore this email and your password stays the same.</p>
   </div>
   <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Live events in Clapham, Balham &amp; Tooting · <a href="https://whatsonapp.uk" style="color:#8888aa">whatsonapp.uk</a></p>

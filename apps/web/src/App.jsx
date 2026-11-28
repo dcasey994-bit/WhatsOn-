@@ -19,6 +19,7 @@ import AccountSettingsPage from './pages/AccountSettingsPage.jsx'
 import PrivacyPage from './pages/PrivacyPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
 import DeleteAccountPage from './pages/DeleteAccountPage.jsx'
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import BottomNav from './components/BottomNav.jsx'
 
 const CUSTOMER_HOME = goingOutPath('events', 'discover')
@@ -90,6 +91,10 @@ export default function App() {
         {/* Public on purpose — this is the deletion URL given to Google Play,
             and someone locked out of their account still has to reach it. */}
         <Route path="/delete-account" element={<DeleteAccountPage />} />
+        {/* Public: reached from the reset email, before the person is signed in.
+            The page signs them in with the email's token, then asks for the
+            new password. */}
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         {/* Account required */}
         <Route path="/settings" element={authed(<AccountSettingsPage />)} />
@@ -113,7 +118,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to={CUSTOMER_HOME} replace />} />
       </Routes>
-      {location.pathname !== '/signin' && <BottomNav />}
+      {!['/signin', '/reset-password'].includes(location.pathname) && <BottomNav />}
     </EventsProvider>
   )
 }
