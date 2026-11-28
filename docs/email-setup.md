@@ -49,7 +49,7 @@ Body:
     <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#00ff88;color:#0f0f14;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:10px">Confirm my email</a>
     <p style="font-size:12px;line-height:1.5;color:#8888aa;margin:24px 0 0">Didn't sign up? You can ignore this email.</p>
   </div>
-  <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Live events in Clapham, Balham &amp; Tooting · <a href="https://whatsonapp.uk" style="color:#8888aa">whatsonapp.uk</a></p>
+  <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Local live events! · <a href="https://whatsonapp.uk" style="color:#8888aa">whatsonapp.uk</a></p>
 </div>
 ```
 
@@ -75,7 +75,7 @@ Body:
     <a href="https://whatsonapp.uk/reset-password?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;background:#00ff88;color:#0f0f14;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:10px">Choose a new password</a>
     <p style="font-size:12px;line-height:1.5;color:#8888aa;margin:24px 0 0">Didn't ask for this? Ignore this email and your password stays the same.</p>
   </div>
-  <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Live events in Clapham, Balham &amp; Tooting · <a href="https://whatsonapp.uk" style="color:#8888aa">whatsonapp.uk</a></p>
+  <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Local live events! · <a href="https://whatsonapp.uk" style="color:#8888aa">whatsonapp.uk</a></p>
 </div>
 ```
 
@@ -96,6 +96,6 @@ Body:
     <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#00ff88;color:#0f0f14;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:10px">Confirm new email</a>
     <p style="font-size:12px;line-height:1.5;color:#8888aa;margin:24px 0 0">Didn't ask for this? Ignore this email and nothing changes.</p>
   </div>
-  <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Live events in Clapham, Balham &amp; Tooting · <a href="https://whatsonapp.uk" style="color:#8888aa">whatsonapp.uk</a></p>
+  <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Local live events! · <a href="https://whatsonapp.uk" style="color:#8888aa">whatsonapp.uk</a></p>
 </div>
 ```
