@@ -37,6 +37,11 @@
   uploads to TestFlight. iOS runs on macOS at 10× the minutes, so bump it only
   when an iPhone build is wanted. Use `[skip ci]` to push those files without
   building. See `release/README.md`.
+- **Batch app releases: about once a week**, not per change — each one goes
+  through Google/Apple tester review and the owner has to promote it. Release
+  straight away only for something badly broken (crash, sign-in, unusable
+  screen). Database, Netlify function and email changes reach the apps without
+  a rebuild; only on-screen changes need one.
 - Live URL: https://whatsonapp.uk
 - Netlify fallback URL: https://monumental-hamster-c09097.netlify.app
 - Base directory: `apps/web` · Build command: `npm run build` · Publish directory: `dist`
