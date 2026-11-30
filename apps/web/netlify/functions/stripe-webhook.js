@@ -121,6 +121,26 @@ async function updateBySubscription(sub, patch, what) {
   await updateVenues(patch, 'id', data[0].id, what)
 }
 
+// Stripe's subscription status, in the venue's terms.
+//   trialing           → 'trialing', live, trial_ends_at = when charging starts
+//   active / past_due  → 'active', live. past_due is Stripe retrying a failed
+//                        payment (about two weeks); most recover, so the venue
+//                        stays up until Stripe gives up and deletes it.
+//   anything else      → 'archived', off the map
+function statusFromSubscription(sub) {
+  if (sub.status === 'trialing') {
+    return {
+      subscription_status: 'trialing',
+      trial_ends_at: sub.trial_end ? new Date(sub.trial_end * 1000).toISOString() : null,
+      stripe_subscription_id: sub.id,
+    }
+  }
+  if (sub.status === 'active' || sub.status === 'past_due') {
+    return { subscription_status: 'active', stripe_subscription_id: sub.id }
+  }
+  return { subscription_status: 'archived', stripe_subscription_id: null }
+}
+
 export const handler = async (event) => {
   let stripeEvent
   try {
@@ -156,14 +176,19 @@ export const handler = async (event) => {
         return { statusCode: 200, body: 'unmatched' }
       }
 
-      await updateVenues(
-        {
-          subscription_status: 'active',
-          stripe_customer_id: session.customer,
-          stripe_subscription_id: session.subscription,
-        },
-        'id', venueId, 'activate'
-      )
+      // A first activation starts on a free year (venue-checkout), so the
+      // subscription is 'trialing' rather than paid; read it back to know.
+      // Payment Link subscriptions from before have no trial and are active.
+      let patch = {
+        subscription_status: 'active',
+        stripe_customer_id: session.customer,
+        stripe_subscription_id: session.subscription,
+      }
+      if (session.subscription) {
+        const sub = await stripe.subscriptions.retrieve(session.subscription)
+        patch = { ...patch, ...statusFromSubscription(sub) }
+      }
+      await updateVenues(patch, 'id', venueId, `activate (${patch.subscription_status})`)
     }
 
     // Renewals, reactivations, and anything changed from the Stripe dashboard
@@ -171,18 +196,14 @@ export const handler = async (event) => {
     // so without this a subscription repaired later never reaches the app.
     if (type === 'customer.subscription.updated') {
       const sub = data.object
-      const live = sub.status === 'active' || sub.status === 'trialing'
-      // A cancellation scheduled for the end of the paid period leaves the
-      // subscription active until then, and the venue stays live: they have
-      // paid for the month.
+      // A cancellation scheduled for the end of the paid period (or of the
+      // free year) leaves the subscription running until then, and the venue
+      // stays live.
       if (sub.cancel_at_period_end) {
         log('subscription', sub.id, 'set to cancel at period end —',
-          'venue stays active until customer.subscription.deleted')
+          'venue stays live until customer.subscription.deleted')
       }
-      await updateBySubscription(sub, {
-        subscription_status: live ? 'active' : 'archived',
-        stripe_subscription_id: live ? sub.id : null,
-      }, `subscription ${sub.status}`)
+      await updateBySubscription(sub, statusFromSubscription(sub), `subscription ${sub.status}`)
     }
 
     // Archive only when Stripe gives up on the subscription entirely.

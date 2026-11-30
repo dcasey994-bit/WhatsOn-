@@ -1,0 +1,82 @@
+.vb-card {
+  margin: 12px 16px;
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+}
+
+.vb-pending { background: var(--accent-dim); border-color: var(--accent-border); }
+.vb-trial   { background: rgba(255, 193, 7, 0.08);   border-color: rgba(255, 193, 7, 0.25); }
+.vb-active  { background: rgba(0, 255, 136, 0.08);   border-color: rgba(0, 255, 136, 0.25); }
+.vb-lapsed  { background: var(--danger-bg);          border-color: var(--danger-border); }
+
+/* Arrived from the setup email: this card is the reason they came. */
+.vb-highlight { box-shadow: 0 0 0 3px var(--accent-border); }
+
+.vb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vb-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.vb-text {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.vb-text strong { color: var(--text); }
+
+.vb-note {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vb-note-good { margin: 0 0 8px; }
+
+.vb-btn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.vb-row .vb-btn { margin-top: 0; width: auto; padding: 7px 14px; font-size: 12px; }
+
+.vb-btn-quiet {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.vb-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.vb-small {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.vb-error {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--danger);
+}

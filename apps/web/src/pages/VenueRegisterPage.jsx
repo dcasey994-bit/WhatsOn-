@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { venuePath, VENUE_HOME } from '../data/appMode.js'
-import { registerVenue, normalizeWebsite } from '../data/eventsStore.js'
+import { registerVenue, normalizeWebsite, emailVenueSetupLink } from '../data/eventsStore.js'
+import { isNative } from '../lib/platform.js'
 import AddressPicker from '../components/AddressPicker.jsx'
 import { VENUE_TYPES } from '../data/venueTypes.js'
 import Header from '../components/Header.jsx'
@@ -39,7 +40,11 @@ export default function VenueRegisterPage() {
         capacity: venueForm.capacity ? Number(venueForm.capacity) : null,
         type: venueForm.type,
       })
-      navigate(venuePath(v.id), { replace: true })
+      // In the apps the next step happens on the website, so send the link
+      // now. A failure here is not fatal: the venue page offers to resend.
+      let emailedTo
+      if (isNative()) emailedTo = await emailVenueSetupLink(v).catch(() => undefined)
+      navigate(venuePath(v.id), { replace: true, state: { emailedTo } })
     } catch {
       setError('Could not register venue. Please try again.')
       setSaving(false)
@@ -52,7 +57,9 @@ export default function VenueRegisterPage() {
       <div className="add-event-form">
         <button className="vp-back-link" onClick={() => navigate(VENUE_HOME)}>← My Venues</button>
         <p className="venue-intro">
-          Create a venue profile to start listing events on WhatsOn?
+          {isNative()
+            ? "Create your venue profile. We'll then email you a link to finish setting up and put it on the map."
+            : "Create your venue profile, then start your 12 months free to put it on the map — nothing is charged for a year."}
         </p>
         {error && <p className="form-error">{error}</p>}
         <form onSubmit={handleRegisterVenue}>

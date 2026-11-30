@@ -10,7 +10,8 @@ import './VenueListPage.css'
 function subBadge(venue) {
   const s = getSubscriptionState(venue)
   if (s === 'active') return { label: 'Active', cls: 'vl-badge-active' }
-  if (s === 'trialing') return { label: `Trial · ${trialLabel(venue)}`, cls: 'vl-badge-trial' }
+  if (s === 'pending') return { label: 'Not live yet', cls: 'vl-badge-trial' }
+  if (s === 'trialing') return { label: `Free · ${trialLabel(venue)}`, cls: 'vl-badge-trial' }
   return { label: 'Archived', cls: 'vl-badge-lapsed' }
 }
 

@@ -6,6 +6,11 @@ import './VenueAttention.css'
 // gives you two boxes saying the same thing. What neither says is what it costs
 // them, which is the part that makes someone act.
 function message(venue) {
+  // Says what is missing, not how to pay: the billing card underneath carries
+  // the action (and, in the apps, no payment wording at all).
+  if (getSubscriptionState(venue) === 'pending') {
+    return "Customers can't see this venue yet. Finish setting it up to put it and its events on the map."
+  }
   if (getSubscriptionState(venue) === 'archived') {
     return 'Customers can no longer see this venue or any of its events. Reactivating puts them straight back on the map.'
   }

@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { VENUE_HOME } from '../data/appMode.js'
 import { CATEGORIES, getCategory } from '../data/events.js'
 import {
   fetchVenueById, fetchVenueEvents, fetchPastVenueEvents,
   createEvent, updateEvent, deleteEvent, uploadEventImage,
-  getSubscriptionState, trialDaysLeft, startCheckout, openBillingPortal,
   fetchVenueMembers, addVenueMember, removeVenueMember, updateMemberRole,
   updateVenue, normalizeWebsite, normalizeInstagram, deleteVenue,
   createEventSeries, updateEventSeriesFrom, deleteEventSeriesFrom, fetchVenueEventStats,
@@ -14,11 +13,11 @@ import { REPEAT_OPTIONS, describeRepeat, repeatDates, defaultUntil, maxUntil } f
 import { VENUE_TYPES, venueTypeOptions, resolveVenueType } from '../data/venueTypes.js'
 import { endsNextDay, formatTimeRange } from '../data/eventTime.js'
 import { getUser } from '../data/authStore.js'
-import { isNative } from '../lib/platform.js'
 import { useReloadEvents } from '../data/EventsContext.jsx'
 import Header from '../components/Header.jsx'
 import AddressPicker from '../components/AddressPicker.jsx'
 import VenueAttention from '../components/VenueAttention.jsx'
+import VenueBillingCard from '../components/VenueBillingCard.jsx'
 import VenueChecklist from '../components/VenueChecklist.jsx'
 import './VenuePage.css'
 import './VenueManagePage.css'
@@ -36,6 +35,16 @@ export default function VenueManagePage() {
   // Read once at mount. The effect below clears this from history, and it must
   // not re-run (and refetch the venue) when it does — a ref is not reactive.
   const requestedEditRef = useRef(location.state?.editEventId ?? null)
+  // How they arrived, read once: back from Stripe (?activated=1 /
+  // ?activation=cancelled) or from the setup email (?activate=1). Cleared from
+  // the address bar below so a refresh does not replay it.
+  const arrivalRef = useRef((() => {
+    const q = new URLSearchParams(location.search)
+    if (q.get('activated')) return 'activated'
+    if (q.get('activation') === 'cancelled') return 'cancelled'
+    if (q.get('activate')) return 'from-email'
+    return null
+  })())
   const [venue, setVenue] = useState(null)
   const [upcomingEvents, setUpcomingEvents] = useState([])
   const [pastEvents, setPastEvents] = useState([])
@@ -58,8 +67,6 @@ export default function VenueManagePage() {
   const [geocoded, setGeocoded] = useState(null)
   const [savingVenue, setSavingVenue] = useState(false)
   const [venueError, setVenueError] = useState(null)
-  const [portalBusy, setPortalBusy] = useState(false)
-  const [portalError, setPortalError] = useState(null)
   // Repeating events (new events only) and editing a run of them.
   const [repeat, setRepeat] = useState('none')
   const [repeatUntil, setRepeatUntil] = useState('')
@@ -71,19 +78,13 @@ export default function VenueManagePage() {
   const teamRef = useRef(null)
   const reloadEvents = useReloadEvents()
 
-  // On success this navigates away to Stripe, so `portalBusy` is deliberately
-  // left true — the button stays disabled for the moment before the page goes,
-  // rather than flicking back and inviting a second click.
-  async function openPortal() {
-    setPortalError(null)
-    setPortalBusy(true)
-    try {
-      await openBillingPortal(venue)
-    } catch (err) {
-      setPortalError(err.message || 'Could not open the billing portal.')
-      setPortalBusy(false)
-    }
-  }
+  // The billing card re-reads the venue after Stripe; fold that in.
+  const mergeVenue = useCallback(fresh => setVenue(v => ({ ...v, ...fresh })), [])
+
+  // Drop ?activated / ?activate from the address once read (arrivalRef).
+  useEffect(() => {
+    if (arrivalRef.current) navigate(location.pathname, { replace: true, state: location.state })
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadEvents(venueId) {
     const [upcoming, past] = await Promise.all([
@@ -398,8 +399,6 @@ export default function VenueManagePage() {
     )
   }
 
-  const subState = getSubscriptionState(venue)
-  const daysLeft = trialDaysLeft(venue)
   const isAdmin = venue?.memberRole === 'admin'
   const user = getUser()
 
@@ -686,49 +685,14 @@ export default function VenueManagePage() {
         />
       )}
 
-      {/* Subscription card — admin only */}
+      {/* Billing: going live, the free year, paying, ended — admin only */}
       {isAdmin && (
-        <div className={`vm-sub-card ${subState === 'archived' ? 'vm-sub-lapsed' : subState === 'active' ? 'vm-sub-active' : 'vm-sub-trial'}`}>
-          <div className="vm-sub-row">
-            <span className="vm-sub-label">
-              {subState === 'active' && '✓ Active subscription'}
-              {subState === 'trialing' && `Free trial — ${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}
-              {subState === 'archived' && '⚠ Venue archived — events hidden'}
-            </span>
-            {subState !== 'active' && !isNative() && (
-              <button className="vm-sub-btn" onClick={() => startCheckout(venue)}>
-                {subState === 'archived' ? 'Reactivate' : 'Subscribe'} — £20/mo
-              </button>
-            )}
-            {/* Cancelling, changing a card and downloading invoices all happen
-                in Stripe's portal rather than being rebuilt here. Only shown
-                once there is a subscription to manage — a venue still in its
-                free trial has no Stripe customer, so the portal would have
-                nothing to open. */}
-            {subState === 'active' && !isNative() && (
-              <button
-                className="vm-sub-btn vm-sub-btn-quiet"
-                disabled={portalBusy}
-                onClick={openPortal}
-              >
-                {portalBusy ? 'Opening…' : 'Manage subscription'}
-              </button>
-            )}
-          </div>
-          {portalError && <p className="vm-sub-error">{portalError}</p>}
-          {/* Natively there is no button, no price and no link. Both stores
-              require in-app purchases of digital services to use their own
-              billing, and a link out to Stripe is the specific thing Apple's
-              3.1.1 prohibits — so the app reports the state and says where the
-              controls are without steering anyone to a payment page. */}
-          {isNative() && (
-            <p className="vm-sub-note">
-              {subState === 'active'
-                ? 'Subscriptions, including cancellation, are managed from a web browser.'
-                : 'Subscriptions are managed from a web browser.'}
-            </p>
-          )}
-        </div>
+        <VenueBillingCard
+          venue={venue}
+          onVenueChange={mergeVenue}
+          arrival={arrivalRef.current}
+          emailedTo={location.state?.emailedTo}
+        />
       )}
 
       {/* Venue details */}

@@ -110,9 +110,19 @@
 - Env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) in `.env` locally and Netlify env settings.
 
 ## Stripe (subscriptions)
-- Venue mode is free for 12 months, then £20/month. The length lives in three
-  places that must agree: the `venues.trial_ends_at` default (migration 013),
-  `protect_venue_billing()` (migration 014), and the Terms page.
+- Venue mode is free for 12 months, then £20/month. **The free year runs in
+  Stripe** (migration 017): a new venue is `pending` (saved, off the map) until
+  its admin adds a card on Stripe Checkout, which starts a subscription with a
+  365-day trial — `TRIAL_DAYS` in `netlify/functions/venue-checkout.js`. Stripe
+  sends the reminder and starts charging; the webhook mirrors its status
+  (`trialing` → `active` → `archived`) and `trial_ends_at`. The length must
+  agree with the Terms page. Demo accounts' venues skip the card (live on a
+  12-month date in `protect_venue_billing()`), so app reviewers see the venue
+  side. A free year is given once per venue; reactivating has no trial.
+- **Apps never show a price or open Stripe.** A venue created in the app is
+  emailed its activation link (`venue-setup-email` function, via Resend —
+  needs `RESEND_API_KEY` in Netlify); the email opens
+  `/manage/venues/<id>?activate=1` on the website. UI: `VenueBillingCard.jsx`.
 - **Billing columns are server-only.** `subscription_status`, `trial_ends_at`,
   `stripe_*`, `is_demo` and `user_id` ignore writes from the app (the
   `anon`/`authenticated` roles) — a trigger resets them. Only the webhook
@@ -120,10 +130,12 @@
   venue's creator its first admin.
 - `profiles` (emails) is readable only for your own row. Looking someone up by
   email goes through the `add_venue_member()` RPC.
-- `subscription_status` on venues: `trialing` | `active` | `lapsed`
-- Checkout: Stripe Payment Link — set `VITE_STRIPE_PAYMENT_LINK` in env. URL gets `?client_reference_id={venue_id}` appended.
-- **Web only.** The Subscribe button is hidden and `startCheckout()` no-ops when `isNative()`, because both stores require in-app purchases of digital services to use their own billing (Apple 3.1.1 rejects outright). Venues subscribe at whatsonapp.uk; the app shows status.
-- Webhook: `apps/web/netlify/functions/stripe-webhook.js` handles `checkout.session.completed`, `customer.subscription.deleted`, `invoice.payment_failed`
+- `subscription_status` on venues: `pending` | `trialing` | `active` | `archived`
+- Checkout: `venue-checkout` function creates a Stripe Checkout Session for the
+  one active £20/month price (or `STRIPE_PRICE_ID`). The old Payment Link
+  (`VITE_STRIPE_PAYMENT_LINK`) is no longer used.
+- **Web only.** Activation and Manage subscription are hidden and `startVenueActivation()` no-ops when `isNative()`, because both stores require in-app purchases of digital services to use their own billing (Apple 3.1.1 rejects outright). Venues subscribe at whatsonapp.uk; the app shows status.
+- Webhook: `apps/web/netlify/functions/stripe-webhook.js` handles `checkout.session.completed`, `customer.subscription.updated` (must be enabled on the Stripe endpoint), `customer.subscription.deleted`
 - Webhook env vars: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`
 - Setup steps: (1) Create £20/mo product + Payment Link in Stripe dashboard, (2) Add webhook endpoint `https://[site]/.netlify/functions/stripe-webhook` in Stripe, (3) Set all env vars in Netlify.
 

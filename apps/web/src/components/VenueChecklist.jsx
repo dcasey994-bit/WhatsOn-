@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { getSubscriptionState } from '../data/eventsStore.js'
+import { isNative } from '../lib/platform.js'
 import './VenueChecklist.css'
 
 // The first thing a venue sees after registering: what is left to do before
@@ -18,6 +20,12 @@ export default function VenueChecklist({ venue, hasEvents, hasTeam, onAddEvent, 
 
   const steps = [
     { key: 'venue', label: 'Add your venue', done: true },
+    // The billing card just below carries the action, so no button here.
+    {
+      key: 'live',
+      label: isNative() ? 'Go live — use the link we emailed you' : 'Go live — start your 12 months free',
+      done: getSubscriptionState(venue) !== 'pending',
+    },
     { key: 'event', label: 'Post your first event', done: hasEvents, action: 'Post an event', onClick: onAddEvent, primary: true },
     { key: 'profile', label: 'Add a photo and a line about you', done: Boolean(venue.cover_image_url || venue.about), action: 'Edit profile', onClick: onEditProfile },
     { key: 'team', label: 'Add your team so staff can post too', done: hasTeam, action: 'Add someone', onClick: onAddTeam },

@@ -49,11 +49,15 @@ export default function TermsPage() {
         <section>
           <h2>Venue subscriptions</h2>
           <p>
-            Each venue gets twelve months free. After that it is £20 per month per
-            venue, billed through Stripe. Cancel any time and the venue stays
-            active until the end of the paid period, after which it is archived
-            and its events stop appearing publicly. Archived data is not deleted —
-            reactivating restores it.
+            Each venue gets twelve months free. To go live, a venue adds a payment
+            card through Stripe; nothing is charged during the free year, and
+            Stripe emails a reminder before it ends. After that it is £20 per month
+            per venue, billed through Stripe. Cancel any time before the free year
+            ends and nothing is ever charged. After that, cancel any time and the
+            venue stays active until the end of the paid period, after which it is
+            archived and its events stop appearing publicly. Archived data is not
+            deleted — reactivating restores it. A free year is given once per
+            venue.
           </p>
         </section>
 

@@ -179,7 +179,7 @@ export async function fetchAllVenues() {
     .from('venues')
     .select('*')
   if (error) throw error
-  return (data || []).filter(v => getSubscriptionState(v) !== 'archived')
+  return (data || []).filter(isVenueLive)
 }
 
 // Upcoming events for one venue, in the UI shape (used by the public profile page)
@@ -243,14 +243,31 @@ export async function updateVenue(venueId, fields) {
   return data
 }
 
-// Returns 'active' | 'trialing' | 'archived'
+// Returns 'pending' | 'active' | 'trialing' | 'archived'.
+//   pending  — saved but not live: no card added yet (migration 017)
+//   trialing — live on the free year, which Stripe runs (or a demo venue)
+//   active   — paying
+//   archived — subscription ended; off the map
 export function getSubscriptionState(venue) {
   if (!venue) return 'archived'
+  if (venue.subscription_status === 'pending') return 'pending'
   if (venue.subscription_status === 'active') return 'active'
   if (venue.subscription_status === 'trialing' && venue.trial_ends_at) {
     return new Date(venue.trial_ends_at) > new Date() ? 'trialing' : 'archived'
   }
   return 'archived'
+}
+
+// Visible to customers on the map and in lists.
+export function isVenueLive(venue) {
+  const s = getSubscriptionState(venue)
+  return s === 'active' || s === 'trialing'
+}
+
+// The free year is run by Stripe: it took a card and will start charging
+// on its own. A demo venue's "trial" is just a date in our database.
+export function onStripeTrial(venue) {
+  return getSubscriptionState(venue) === 'trialing' && Boolean(venue?.stripe_subscription_id)
 }
 
 export function trialDaysLeft(venue) {
@@ -278,31 +295,55 @@ export const TRIAL_WARNING_DAYS = 30
 // the map, or its trial is close enough that subscribing is now a decision
 // rather than a distant one. Events managers cannot touch billing, so nothing
 // here is their problem.
+//
+// A venue on Stripe's free year needs nothing: Stripe emails before the first
+// charge and rolls straight on. A pending one is not on the map yet.
 export function venueNeedsAttention(venue) {
   if (!venue || (venue.memberRole && venue.memberRole !== 'admin')) return false
   const state = getSubscriptionState(venue)
-  if (state === 'archived') return true
+  if (state === 'archived' || state === 'pending') return true
+  if (onStripeTrial(venue)) return false
   return state === 'trialing' && trialDaysLeft(venue) <= TRIAL_WARNING_DAYS
 }
 
-// Redirect to the Stripe Payment Link, tagging the venue so the webhook can
-// activate the right subscription after checkout.
+// Start (or restart) a venue's subscription on Stripe Checkout: a new venue
+// gets its 12 months free there, an archived one comes back without a second
+// free year. Navigates away to Stripe on success; throws a readable message.
 //
 // Web only. Both stores require a subscription that unlocks in-app
 // functionality to go through their own billing, and Stripe Checkout opened in
 // the app's WebView is exactly what that rule prohibits — Apple's 3.1.1 is
-// enforced hardest and would reject outright. The UI hides the button natively;
-// this guard is here so a future caller cannot reintroduce the problem by
-// accident.
-export function startCheckout(venue) {
-  if (isNative()) return
-  const link = import.meta.env.VITE_STRIPE_PAYMENT_LINK
-  if (!link || !venue) return
-  const user = getUser()
-  const sep = link.includes('?') ? '&' : '?'
-  const url = `${link}${sep}client_reference_id=${venue.id}` +
-    (user?.email ? `&prefilled_email=${encodeURIComponent(user.email)}` : '')
+// enforced hardest and would reject outright. In the apps a new venue is
+// emailed the link instead (emailVenueSetupLink); this guard stops a future
+// caller reintroducing the problem by accident.
+export async function startVenueActivation(venue) {
+  if (isNative() || !venue) return
+  const { url } = await callVenueFunction('venue-checkout', venue)
+  if (!url) throw new Error('Could not open Stripe. Please try again.')
   window.location.href = url
+}
+
+// Email the venue's admin the link to finish setting up on the website. What
+// the apps do instead of opening Stripe. Resolves to the address it went to.
+export async function emailVenueSetupLink(venue) {
+  const { sentTo } = await callVenueFunction('venue-setup-email', venue)
+  return sentTo
+}
+
+async function callVenueFunction(name, venue) {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('Please sign in again.')
+  // The apps are served from the device, not whatsonapp.uk, so the function
+  // has to be addressed by the site's full URL there.
+  const base = isNative() ? (import.meta.env.VITE_SITE_URL || 'https://whatsonapp.uk') : ''
+  const res = await fetch(`${base}/.netlify/functions/${name}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ venueId: venue.id }),
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.error || `Something went wrong (${res.status}). Please try again.`)
+  return body
 }
 
 // Open Stripe's billing portal for a venue, where a subscription can be
