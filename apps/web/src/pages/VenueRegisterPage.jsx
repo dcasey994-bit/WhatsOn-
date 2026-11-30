@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { venuePath, VENUE_HOME } from '../data/appMode.js'
-import { registerVenue, normalizeWebsite, notifyVenueSubmitted } from '../data/eventsStore.js'
+import { registerVenue, normalizeWebsite, notifyVenueSubmitted, uploadEventImage } from '../data/eventsStore.js'
 import AddressPicker from '../components/AddressPicker.jsx'
 import { VENUE_TYPES } from '../data/venueTypes.js'
 import Header from '../components/Header.jsx'
@@ -9,7 +9,7 @@ import './VenuePage.css'
 
 const BLANK_VENUE = {
   name: '', address: '',
-  phone: '', website: '', capacity: '', type: 'Pub', role: '',
+  phone: '', website: '', capacity: '', type: 'Pub', role: '', cover_image_url: '',
 }
 
 // What the person registering does at the venue. Shown to WhatsOn? staff when
@@ -28,9 +28,25 @@ export default function VenueRegisterPage() {
   const [geocoded, setGeocoded] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+  const [uploadingCover, setUploadingCover] = useState(false)
 
   function setV(field) {
     return e => setVenueForm(f => ({ ...f, [field]: e.target.value }))
+  }
+
+  async function handleCoverUpload(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setUploadingCover(true)
+    setError(null)
+    try {
+      const url = await uploadEventImage(file)
+      setVenueForm(f => ({ ...f, cover_image_url: url }))
+    } catch {
+      setError('Could not upload the photo. Please try a smaller JPG or PNG.')
+    }
+    setUploadingCover(false)
   }
 
   async function handleRegisterVenue(e) {
@@ -49,12 +65,14 @@ export default function VenueRegisterPage() {
         capacity: venueForm.capacity ? Number(venueForm.capacity) : null,
         type: venueForm.type,
         submitter_role: venueForm.role || null,
+        cover_image_url: venueForm.cover_image_url || null,
       })
       // Staff check every venue before it goes on the map; tell them this one
       // is waiting. Best effort — it is in their queue regardless.
       await notifyVenueSubmitted(v)
       navigate(venuePath(v.id), { replace: true })
-    } catch {
+    } catch (err) {
+      console.error('registerVenue failed', err)
       setError('Could not register venue. Please try again.')
       setSaving(false)
     }
@@ -108,7 +126,20 @@ export default function VenueRegisterPage() {
             Website (optional)
             <input value={venueForm.website} onChange={setV('website')} placeholder="e.g. example.com" />
           </label>
-          <button type="submit" className="post-btn" disabled={saving || !geocoded}>
+          <label>
+            Venue photo (optional)
+            {venueForm.cover_image_url && (
+              <div className="image-preview" style={{ backgroundImage: `url(${venueForm.cover_image_url})` }}>
+                <button type="button" className="image-remove" onClick={() => setVenueForm(f => ({ ...f, cover_image_url: '' }))}>
+                  Remove
+                </button>
+              </div>
+            )}
+            <input type="file" accept="image/*" onChange={handleCoverUpload} disabled={uploadingCover} />
+            {uploadingCover && <span className="upload-hint">Uploading…</span>}
+            <span className="form-hint">Shown at the top of your venue page. A photo of the bar or the front works well.</span>
+          </label>
+          <button type="submit" className="post-btn" disabled={saving || !geocoded || uploadingCover}>
             {saving ? 'Registering…' : 'Register venue'}
           </button>
         </form>
