@@ -169,6 +169,16 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 ul, ol { list-style: none; }
 input, select, textarea { color-scheme: inherit; }
 
+/* iPhone/iPad only (-webkit-touch-callout exists nowhere else): Safari and
+   the iOS app's WebView zoom the page in when a field with text under 16px is
+   tapped, and never zoom back out, so the right edge of every screen —
+   including the profile button — ends up off the side. 16px stops the zoom.
+   !important because each page sizes its own fields more specifically.
+   Android and desktop keep their own sizes. .ad-code is already larger. */
+@supports (-webkit-touch-callout: none) {
+  input:not(.ad-code), select, textarea { font-size: 16px !important; }
+}
+
 /* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar { width: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
