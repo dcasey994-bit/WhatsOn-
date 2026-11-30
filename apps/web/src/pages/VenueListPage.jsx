@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { venuePath, NEW_VENUE_PATH } from '../data/appMode.js'
-import { fetchMyVenues, getSubscriptionState, trialLabel } from '../data/eventsStore.js'
+import { fetchMyVenues, getSubscriptionState, getReviewState, trialLabel, PAYMENTS_ENABLED } from '../data/eventsStore.js'
 import { resolveVenueType } from '../data/venueTypes.js'
 import Header from '../components/Header.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import './VenueListPage.css'
 
 function subBadge(venue) {
+  const review = getReviewState(venue)
+  if (review === 'pending') return { label: 'Being checked', cls: 'vl-badge-trial' }
+  if (review === 'rejected') return { label: 'Not approved', cls: 'vl-badge-lapsed' }
   const s = getSubscriptionState(venue)
+  if (!PAYMENTS_ENABLED && s !== 'archived') return { label: 'Live', cls: 'vl-badge-active' }
   if (s === 'active') return { label: 'Active', cls: 'vl-badge-active' }
   if (s === 'pending') return { label: 'Not live yet', cls: 'vl-badge-trial' }
   if (s === 'trialing') return { label: `Free · ${trialLabel(venue)}`, cls: 'vl-badge-trial' }

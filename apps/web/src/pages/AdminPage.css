@@ -1,0 +1,76 @@
+.admin-page {
+  min-height: 100dvh;
+  padding-bottom: calc(32px + var(--nav-height));
+}
+
+.ad-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.ad-muted { color: var(--text-muted); font-size: 14px; padding: 12px 0; }
+
+.ad-tabs { display: flex; gap: 6px; overflow-x: auto; }
+.ad-tabs button {
+  padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  color: var(--text-muted); background: var(--surface-tint-2); border: 1px solid var(--border); white-space: nowrap;
+}
+.ad-tabs button.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+
+.ad-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.ad-cover { height: 120px; margin: -16px -16px 4px; border-radius: 14px 14px 0 0; background-size: cover; background-position: center; }
+
+.ad-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ad-title { font-size: 17px; font-weight: 800; color: var(--text); }
+.ad-text { font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.ad-text strong { color: var(--text); }
+.ad-small { font-size: 12px; line-height: 1.45; color: var(--text-muted); }
+.ad-small code { font-size: 13px; color: var(--text); word-break: break-all; }
+.ad-label { margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); }
+.ad-error { font-size: 13px; color: var(--danger); }
+
+.ad-status { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 10px; text-transform: capitalize; }
+.ad-status-pending { background: rgba(255, 193, 7, 0.15); color: #b98a00; }
+.ad-status-approved { background: var(--accent-dim); color: var(--accent); }
+.ad-status-rejected { background: var(--danger-bg); color: var(--danger); }
+
+.ad-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 4px 0; font-size: 14px; }
+.ad-facts dt { color: var(--text-muted); }
+.ad-facts dd { color: var(--text); overflow-wrap: anywhere; }
+.ad-facts a { color: var(--accent); }
+
+.ad-check { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--text); line-height: 1.4; }
+.ad-check input { margin-top: 3px; accent-color: var(--accent); }
+
+.ad-actions { display: flex; gap: 8px; margin-top: 6px; }
+.ad-btn {
+  flex: 1; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 800;
+  background: var(--accent); color: var(--accent-text);
+}
+.ad-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ad-btn-quiet { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.ad-btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+.ad-btn-small { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; }
+
+.ad-input {
+  width: 100%; padding: 11px 12px; border-radius: 10px; font-size: 15px; font-family: inherit;
+  color: var(--text); background: var(--bg); border: 1px solid var(--border); outline: none;
+}
+.ad-input:focus { border-color: var(--accent); }
+
+.ad-twostep { max-width: 460px; }
+.ad-qr { width: 200px; height: 200px; background: #fff; padding: 8px; border-radius: 10px; align-self: center; }
+.ad-code-row { display: flex; gap: 8px; }
+.ad-code { font-size: 22px; letter-spacing: 6px; text-align: center; flex: 1; }
+
+.ad-log-row { display: flex; gap: 10px; font-size: 13px; color: var(--text); padding: 6px 0; border-bottom: 1px solid var(--border); line-height: 1.4; }
+.ad-log-row:last-child { border-bottom: none; }
+.ad-log-when { color: var(--text-muted); white-space: nowrap; }
+
+.ad-staff-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text); }
+.ad-add { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+@media (min-width: 1024px) {
+  .admin-page > .ad-body { max-width: 860px; margin: 0 auto; width: 100%; }
+}

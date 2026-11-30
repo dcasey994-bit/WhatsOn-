@@ -109,7 +109,26 @@
   Cloudflare auto-configure.
 - Env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) in `.env` locally and Netlify env settings.
 
-## Stripe (subscriptions)
+## Staff review (venues go live only once checked)
+- Migration 018. `venues.review_status` `pending` → `approved` | `rejected`; a venue
+  is on the map only when approved (`venue_is_live()`, used by the events read
+  policy; the venues read policy hides unapproved venues from everyone but their
+  team and staff). Review fields are server-only, like billing.
+- **Staff** = `staff` table (`owner` | `reviewer`). No direct table access; every
+  staff action is a `staff_*` RPC that calls `require_staff()`: on the list AND
+  signed in with two-step (JWT `aal2`, a TOTP authenticator). Owners add/remove
+  staff from /admin; every action lands in `staff_audit_log`.
+- **/admin is website only** (Apple's hidden-features rule) — `AdminPage.jsx`,
+  `staffStore.js`. Decisions go through the `staff-review` Netlify function, which
+  calls the RPC *with the staff member's own token* (so the database checks
+  apply) and emails the venue. `venue-submitted` emails staff
+  (`STAFF_NOTIFY_EMAIL`, default hello@whatsonapp.uk) when a venue is created or
+  resubmitted. Shared email shell: `netlify/lib/email.js`.
+
+## Stripe (subscriptions) — switched off during launch
+- **Payments are off.** New venues are `subscription_status = 'free'`; nothing about
+  billing shows unless `VITE_PAYMENTS_ENABLED=true`. The Stripe flow below is kept,
+  dormant. Existing subscriptions (The Crown) keep running in Stripe.
 - Venue mode is free for 12 months, then £20/month. **The free year runs in
   Stripe** (migration 017): a new venue is `pending` (saved, off the map) until
   its admin adds a card on Stripe Checkout, which starts a subscription with a

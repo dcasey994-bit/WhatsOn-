@@ -20,6 +20,8 @@ import PrivacyPage from './pages/PrivacyPage.jsx'
 import TermsPage from './pages/TermsPage.jsx'
 import DeleteAccountPage from './pages/DeleteAccountPage.jsx'
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
+import { isNative } from './lib/platform.js'
 import BottomNav from './components/BottomNav.jsx'
 
 const CUSTOMER_HOME = goingOutPath('events', 'discover')
@@ -102,6 +104,10 @@ export default function App() {
 
         {/* Account required */}
         <Route path="/settings" element={authed(<AccountSettingsPage />)} />
+        {/* WhatsOn? staff: website only. Keeping staff tools out of the apps
+            avoids Apple's "hidden features" rule; the database refuses staff
+            actions from anyone not on the staff list anyway. */}
+        {!isNative() && <Route path="/admin" element={authed(<AdminPage />)} />}
         {/* Venue management lives under /manage so it never overlaps the
             public /venue/:id page above. useAppMode() reads this prefix to
             decide which of the two apps the user is in. */}

@@ -1,4 +1,4 @@
-import { getSubscriptionState, trialDaysLeft, venueNeedsAttention } from '../data/eventsStore.js'
+import { getSubscriptionState, getReviewState, trialDaysLeft, venueNeedsAttention } from '../data/eventsStore.js'
 import './VenueAttention.css'
 
 // The consequence, not the state. The subscription card directly below already
@@ -6,6 +6,10 @@ import './VenueAttention.css'
 // gives you two boxes saying the same thing. What neither says is what it costs
 // them, which is the part that makes someone act.
 function message(venue) {
+  const review = getReviewState(venue)
+  if (review === 'pending') return "Customers can't see this venue yet — we're checking it. Events you add now appear once it's approved."
+  if (review === 'rejected') return "Customers can't see this venue: it wasn't approved. See why below."
+
   // Says what is missing, not how to pay: the billing card underneath carries
   // the action (and, in the apps, no payment wording at all).
   if (getSubscriptionState(venue) === 'pending') {
@@ -26,7 +30,7 @@ function message(venue) {
 // the second is a thing that has already gone wrong, not one that is coming.
 export default function VenueAttention({ venue }) {
   if (!venueNeedsAttention(venue)) return null
-  const urgent = getSubscriptionState(venue) === 'archived'
+  const urgent = getReviewState(venue) === 'rejected' || getSubscriptionState(venue) === 'archived'
 
   return (
     <div className={`va-banner ${urgent ? 'va-banner-urgent' : ''}`} role="status">

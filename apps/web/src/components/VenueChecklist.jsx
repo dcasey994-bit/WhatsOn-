@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { getSubscriptionState } from '../data/eventsStore.js'
-import { isNative } from '../lib/platform.js'
+import { getReviewState } from '../data/eventsStore.js'
 import './VenueChecklist.css'
 
 // The first thing a venue sees after registering: what is left to do before
@@ -23,8 +22,8 @@ export default function VenueChecklist({ venue, hasEvents, hasTeam, onAddEvent, 
     // The billing card just below carries the action, so no button here.
     {
       key: 'live',
-      label: isNative() ? 'Go live — use the link we emailed you' : 'Go live — start your 12 months free',
-      done: getSubscriptionState(venue) !== 'pending',
+      label: 'Approved by WhatsOn? — usually within a day',
+      done: getReviewState(venue) === 'approved',
     },
     { key: 'event', label: 'Post your first event', done: hasEvents, action: 'Post an event', onClick: onAddEvent, primary: true },
     { key: 'profile', label: 'Add a photo and a line about you', done: Boolean(venue.cover_image_url || venue.about), action: 'Edit profile', onClick: onEditProfile },

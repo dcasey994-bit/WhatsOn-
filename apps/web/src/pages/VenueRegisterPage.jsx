@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { venuePath, VENUE_HOME } from '../data/appMode.js'
-import { registerVenue, normalizeWebsite, emailVenueSetupLink } from '../data/eventsStore.js'
-import { isNative } from '../lib/platform.js'
+import { registerVenue, normalizeWebsite, notifyVenueSubmitted } from '../data/eventsStore.js'
 import AddressPicker from '../components/AddressPicker.jsx'
 import { VENUE_TYPES } from '../data/venueTypes.js'
 import Header from '../components/Header.jsx'
@@ -10,8 +9,18 @@ import './VenuePage.css'
 
 const BLANK_VENUE = {
   name: '', address: '',
-  phone: '', website: '', capacity: '', type: 'Pub',
+  phone: '', website: '', capacity: '', type: 'Pub', role: '',
 }
+
+// What the person registering does at the venue. Shown to WhatsOn? staff when
+// they check the venue; values match venues_submitter_role_check.
+const ROLES = [
+  ['owner', 'Owner'],
+  ['manager', 'Manager'],
+  ['staff', 'I work there'],
+  ['promoter', 'Promoter / I run events there'],
+  ['other', 'Other'],
+]
 
 export default function VenueRegisterPage() {
   const navigate = useNavigate()
@@ -39,12 +48,12 @@ export default function VenueRegisterPage() {
         website: normalizeWebsite(venueForm.website),
         capacity: venueForm.capacity ? Number(venueForm.capacity) : null,
         type: venueForm.type,
+        submitter_role: venueForm.role || null,
       })
-      // In the apps the next step happens on the website, so send the link
-      // now. A failure here is not fatal: the venue page offers to resend.
-      let emailedTo
-      if (isNative()) emailedTo = await emailVenueSetupLink(v).catch(() => undefined)
-      navigate(venuePath(v.id), { replace: true, state: { emailedTo } })
+      // Staff check every venue before it goes on the map; tell them this one
+      // is waiting. Best effort — it is in their queue regardless.
+      await notifyVenueSubmitted(v)
+      navigate(venuePath(v.id), { replace: true })
     } catch {
       setError('Could not register venue. Please try again.')
       setSaving(false)
@@ -57,9 +66,7 @@ export default function VenueRegisterPage() {
       <div className="add-event-form">
         <button className="vp-back-link" onClick={() => navigate(VENUE_HOME)}>← My Venues</button>
         <p className="venue-intro">
-          {isNative()
-            ? "Create your venue profile. We'll then email you a link to finish setting up and put it on the map."
-            : "Create your venue profile, then start your 12 months free to put it on the map — nothing is charged for a year."}
+          Add your venue and start posting events — free while we launch. The WhatsOn? team checks every venue before it goes on the map, usually within a day.
         </p>
         {error && <p className="form-error">{error}</p>}
         <form onSubmit={handleRegisterVenue}>
@@ -79,11 +86,19 @@ export default function VenueRegisterPage() {
               {VENUE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
+          <label>
+            Your role at the venue
+            <select required value={venueForm.role} onChange={setV('role')}>
+              <option value="" disabled>Choose one</option>
+              {ROLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label>
+            Venue phone number
+            <input required type="tel" value={venueForm.phone} onChange={setV('phone')} placeholder="e.g. 020 7946 0000" />
+            <span className="form-hint">The venue's own number. We may call it to check it's you.</span>
+          </label>
           <div className="form-row">
-            <label>
-              Phone (optional)
-              <input value={venueForm.phone} onChange={setV('phone')} placeholder="e.g. 020 7946 0000" />
-            </label>
             <label>
               Capacity (optional)
               <input type="number" min="1" value={venueForm.capacity} onChange={setV('capacity')} placeholder="e.g. 200" />

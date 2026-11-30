@@ -281,6 +281,14 @@
   resize: vertical;
 }
 
+.add-event-form .form-hint {
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-dim);
+}
+
 .form-row {
   display: flex;
   gap: 12px;

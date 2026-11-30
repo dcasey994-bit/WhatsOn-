@@ -4,12 +4,15 @@ import { useNavigate } from 'react-router-dom'
 import { getUser, setPreferredMode, signOut, subscribe } from '../data/authStore.js'
 import { useAppMode, homePathFor } from '../data/appMode.js'
 import { fetchMyVenues, venueNeedsAttention } from '../data/eventsStore.js'
+import { myStaffRole } from '../data/staffStore.js'
+import { isNative } from '../lib/platform.js'
 import './Header.css'
 import Wordmark from './Wordmark.jsx'
 
 export default function Header({ title, children }) {
   const [user, setUser] = useState(() => getUser())
   const [venues, setVenues] = useState([])
+  const [staffRole, setStaffRole] = useState(null)
   const [menu, setMenu] = useState(false)
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0 })
   const avatarRef = useRef(null)
@@ -25,6 +28,12 @@ export default function Header({ title, children }) {
   useEffect(() => {
     if (!userId) { setVenues([]); return }
     fetchMyVenues().then(setVenues).catch(() => setVenues([]))
+  }, [userId])
+
+  // Staff see a way into /admin — on the website only, like the page itself.
+  useEffect(() => {
+    if (!userId || isNative()) { setStaffRole(null); return }
+    myStaffRole().then(setStaffRole)
   }, [userId])
 
   // Not "isn't paying" — that is true of every venue for the whole twelve-month
@@ -105,6 +114,11 @@ export default function Header({ title, children }) {
             <button className="settings-link-btn" onClick={() => { setMenu(false); navigate('/settings') }}>
               Account settings →
             </button>
+            {staffRole && (
+              <button className="settings-link-btn" onClick={() => { setMenu(false); navigate('/admin') }}>
+                Staff: review venues →
+              </button>
+            )}
 
             <hr className="avatar-divider" />
 

@@ -9,7 +9,7 @@ export default function TermsPage() {
       <div className="legal-head">
         <button className="legal-back" onClick={() => navigate(-1)}>← Back</button>
         <h1>Terms of Service</h1>
-        <p className="legal-updated">Last updated: August 2026</p>
+        <p className="legal-updated">Last updated: November 2026</p>
       </div>
 
       <div className="legal-body">
@@ -47,17 +47,14 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>Venue subscriptions</h2>
+          <h2>Venue listings</h2>
           <p>
-            Each venue gets twelve months free. To go live, a venue adds a payment
-            card through Stripe; nothing is charged during the free year, and
-            Stripe emails a reminder before it ends. After that it is £20 per month
-            per venue, billed through Stripe. Cancel any time before the free year
-            ends and nothing is ever charged. After that, cancel any time and the
-            venue stays active until the end of the paid period, after which it is
-            archived and its events stop appearing publicly. Archived data is not
-            deleted — reactivating restores it. A free year is given once per
-            venue.
+            Listing a venue on WhatsOn? is free while we launch. If we
+            introduce a charge, we will give every venue at least three months'
+            notice by email first, and nothing will be charged without your
+            agreement. Every venue is checked by the WhatsOn? team before it
+            appears publicly — we may phone the venue to confirm you can list it
+            — and we can decline or remove a listing that isn't genuine.
           </p>
         </section>
 

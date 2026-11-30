@@ -250,6 +250,7 @@ export async function updateVenue(venueId, fields) {
 //   archived — subscription ended; off the map
 export function getSubscriptionState(venue) {
   if (!venue) return 'archived'
+  if (venue.subscription_status === 'free') return 'free'
   if (venue.subscription_status === 'pending') return 'pending'
   if (venue.subscription_status === 'active') return 'active'
   if (venue.subscription_status === 'trialing' && venue.trial_ends_at) {
@@ -258,10 +259,23 @@ export function getSubscriptionState(venue) {
   return 'archived'
 }
 
-// Visible to customers on the map and in lists.
+// Payments are switched off during launch: venues are free, and nothing about
+// billing is shown. The Stripe flow (VenueBillingCard, venue-checkout) stays
+// in place for when VITE_PAYMENTS_ENABLED is set to 'true'.
+export const PAYMENTS_ENABLED = import.meta.env.VITE_PAYMENTS_ENABLED === 'true'
+
+// WhatsOn? staff check every venue before it goes on the map (migration 018).
+// 'pending' | 'approved' | 'rejected'
+export function getReviewState(venue) {
+  return venue?.review_status || 'approved'
+}
+
+// Visible to customers on the map and in lists: approved, and either free,
+// paying, or within a trial.
 export function isVenueLive(venue) {
+  if (getReviewState(venue) !== 'approved') return false
   const s = getSubscriptionState(venue)
-  return s === 'active' || s === 'trialing'
+  return s === 'free' || s === 'active' || s === 'trialing'
 }
 
 // The free year is run by Stripe: it took a card and will start charging
@@ -300,6 +314,8 @@ export const TRIAL_WARNING_DAYS = 30
 // charge and rolls straight on. A pending one is not on the map yet.
 export function venueNeedsAttention(venue) {
   if (!venue || (venue.memberRole && venue.memberRole !== 'admin')) return false
+  if (getReviewState(venue) !== 'approved') return true
+  if (!PAYMENTS_ENABLED) return false
   const state = getSubscriptionState(venue)
   if (state === 'archived' || state === 'pending') return true
   if (onStripeTrial(venue)) return false
@@ -328,6 +344,19 @@ export async function startVenueActivation(venue) {
 export async function emailVenueSetupLink(venue) {
   const { sentTo } = await callVenueFunction('venue-setup-email', venue)
   return sentTo
+}
+
+// Tell WhatsOn? staff a venue is waiting for review. Best effort: the venue is
+// in the queue either way, the email just saves staff checking.
+export async function notifyVenueSubmitted(venue) {
+  await callVenueFunction('venue-submitted', venue).catch(() => {})
+}
+
+// After a rejection: send the (now fixed) venue back to staff.
+export async function resubmitVenue(venue) {
+  const { error } = await supabase.rpc('venue_resubmit', { vid: venue.id })
+  if (error) throw error
+  await notifyVenueSubmitted(venue)
 }
 
 async function callVenueFunction(name, venue) {

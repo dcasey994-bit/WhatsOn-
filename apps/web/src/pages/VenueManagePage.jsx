@@ -6,7 +6,7 @@ import {
   fetchVenueById, fetchVenueEvents, fetchPastVenueEvents,
   createEvent, updateEvent, deleteEvent, uploadEventImage,
   fetchVenueMembers, addVenueMember, removeVenueMember, updateMemberRole,
-  updateVenue, normalizeWebsite, normalizeInstagram, deleteVenue,
+  updateVenue, normalizeWebsite, normalizeInstagram, deleteVenue, PAYMENTS_ENABLED,
   createEventSeries, updateEventSeriesFrom, deleteEventSeriesFrom, fetchVenueEventStats,
 } from '../data/eventsStore.js'
 import { REPEAT_OPTIONS, describeRepeat, repeatDates, defaultUntil, maxUntil } from '../data/recurrence.js'
@@ -18,6 +18,7 @@ import Header from '../components/Header.jsx'
 import AddressPicker from '../components/AddressPicker.jsx'
 import VenueAttention from '../components/VenueAttention.jsx'
 import VenueBillingCard from '../components/VenueBillingCard.jsx'
+import VenueReviewCard from '../components/VenueReviewCard.jsx'
 import VenueChecklist from '../components/VenueChecklist.jsx'
 import './VenuePage.css'
 import './VenueManagePage.css'
@@ -685,8 +686,11 @@ export default function VenueManagePage() {
         />
       )}
 
-      {/* Billing: going live, the free year, paying, ended — admin only */}
-      {isAdmin && (
+      {/* WhatsOn?'s check before the venue goes on the map — whole team */}
+      <VenueReviewCard venue={venue} onVenueChange={mergeVenue} />
+
+      {/* Billing — admin only, and only once payments are switched on */}
+      {isAdmin && PAYMENTS_ENABLED && (
         <VenueBillingCard
           venue={venue}
           onVenueChange={mergeVenue}
