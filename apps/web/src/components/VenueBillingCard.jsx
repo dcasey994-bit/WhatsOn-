@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   getSubscriptionState, onStripeTrial, trialDaysLeft,
   startVenueActivation, emailVenueSetupLink, openBillingPortal, fetchVenueById,
@@ -49,6 +49,16 @@ export default function VenueBillingCard({ venue, onVenueChange, arrival, emaile
     }, 2000)
     return () => clearInterval(t)
   }, [waiting, venue.id, onVenueChange])
+
+  // Arrived from the setup email (normally the email goes straight to Stripe;
+  // this is the route when its link had expired): carry on to Stripe without
+  // making them find and tap the button. Once only, and never in the apps.
+  const autoStarted = useRef(false)
+  useEffect(() => {
+    if (arrival !== 'from-email' || state !== 'pending' || native || autoStarted.current) return
+    autoStarted.current = true
+    activate()
+  }, [arrival, state, native])  // eslint-disable-line react-hooks/exhaustive-deps
 
   async function activate() {
     setBusy(true)

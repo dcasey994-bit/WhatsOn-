@@ -121,8 +121,12 @@
   side. A free year is given once per venue; reactivating has no trial.
 - **Apps never show a price or open Stripe.** A venue created in the app is
   emailed its activation link (`venue-setup-email` function, via Resend —
-  needs `RESEND_API_KEY` in Netlify); the email opens
-  `/manage/venues/<id>?activate=1` on the website. UI: `VenueBillingCard.jsx`.
+  needs `RESEND_API_KEY` in Netlify, in every deploy context). The email's
+  button is a **one-tap signed link** (`activate` function) straight to Stripe
+  Checkout — no sign-in — valid 7 days, signed with `ACTIVATION_LINK_SECRET` or
+  else the Stripe webhook secret (`netlify/lib/venueCheckout.js`). Expired links
+  fall back to `/manage/venues/<id>?activate=1`, which continues to Stripe after
+  sign-in. UI: `VenueBillingCard.jsx`.
 - **Billing columns are server-only.** `subscription_status`, `trial_ends_at`,
   `stripe_*`, `is_demo` and `user_id` ignore writes from the app (the
   `anon`/`authenticated` roles) — a trigger resets them. Only the webhook

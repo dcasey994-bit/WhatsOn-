@@ -11,6 +11,7 @@
 //
 // ESM, not CommonJS — apps/web/package.json sets "type": "module".
 import { createClient } from '@supabase/supabase-js'
+import { activationLink } from '../lib/venueCheckout.js'
 
 const supabase = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
 const SITE = process.env.VITE_SITE_URL || 'https://whatsonapp.uk'
@@ -41,7 +42,7 @@ function emailHtml(venueName, link) {
     <p style="font-size:15px;line-height:1.5;color:#c9c9d6;margin:0 0 12px">Your venue is saved. One last step to go live: add a card with Stripe to start your <strong style="color:#ffffff">12 months free</strong>.</p>
     <p style="font-size:15px;line-height:1.5;color:#c9c9d6;margin:0 0 24px">Nothing is charged today. After the free year it's £20 a month, and you can cancel any time before then and never pay.</p>
     <a href="${link}" style="display:inline-block;background:#00ff88;color:#0f0f14;font-weight:800;font-size:15px;text-decoration:none;padding:14px 24px;border-radius:10px">Start my free year</a>
-    <p style="font-size:12px;line-height:1.5;color:#8888aa;margin:24px 0 0">The link opens whatsonapp.uk — sign in with the same account you used in the app.</p>
+    <p style="font-size:12px;line-height:1.5;color:#8888aa;margin:24px 0 0">The button opens Stripe's secure checkout. It works for 7 days — after that, tap "Email me the link" in the app for a fresh one.</p>
   </div>
   <p style="text-align:center;font-size:12px;color:#555570;margin:16px 0 0">WhatsOn? · Local live events! · <a href="${SITE}" style="color:#8888aa">whatsonapp.uk</a></p>
 </div>`
@@ -88,7 +89,8 @@ export const handler = async (event) => {
       return reply(409, { error: 'This venue is already live' })
     }
 
-    const link = `${SITE}/manage/venues/${venue.id}?activate=1`
+    // One tap from the email to Stripe: no website, no sign-in (activate.js).
+    const link = activationLink(venue.id)
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
@@ -98,7 +100,7 @@ export const handler = async (event) => {
         to: [user.email],
         subject: `Put ${venue.name} on the map — 12 months free`,
         html: emailHtml(venue.name, link),
-        text: `Your venue ${venue.name} is saved. Add a card with Stripe to start your 12 months free — nothing is charged today, then £20 a month, cancel any time before the year ends and never pay.\n\n${link}\n\nSign in with the same account you used in the app.`,
+        text: `Your venue ${venue.name} is saved. Add a card with Stripe to start your 12 months free — nothing is charged today, then £20 a month, cancel any time before the year ends and never pay.\n\n${link}\n\nThe link works for 7 days.`,
       }),
     })
     if (!res.ok) {

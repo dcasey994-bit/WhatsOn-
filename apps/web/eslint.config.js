@@ -38,7 +38,7 @@ export default defineConfig([
   // `Buffer` are real there. Without this every function reports them as
   // undefined and the genuine errors are lost in the noise.
   {
-    files: ['netlify/functions/**/*.js'],
+    files: ['netlify/functions/**/*.js', 'netlify/lib/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 ])

@@ -64,7 +64,11 @@ export default function App() {
 
   if (!ready) return <div className="app-loading" />
 
-  const authed = el => (user ? el : <Navigate to="/signin" replace />)
+  // Remembers where they were going, so signing in returns them there (with
+  // its query, e.g. ?activate=1 from a setup email) instead of the home page.
+  const authed = el => (user
+    ? el
+    : <Navigate to="/signin" replace state={{ from: location.pathname + location.search }} />)
 
   return (
     <EventsProvider>
