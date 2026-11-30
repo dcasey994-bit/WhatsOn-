@@ -34,8 +34,10 @@
   keylessly via Workload Identity Federation (`PLAY_WIF_PROVIDER` and
   `PLAY_SERVICE_ACCOUNT` repo variables; without them it leaves an `.aab` to
   upload by hand — docs/play-auto-upload.md); iOS
-  uploads to TestFlight. iOS runs on macOS at 10× the minutes, so bump it only
-  when an iPhone build is wanted. Use `[skip ci]` to push those files without
+  uploads to TestFlight. The repo is public, so Actions minutes
+  (macOS included) are free and unmetered; the limits are macOS runner
+  availability (a queued job is cancelled after ~15 min — just re-run) and
+  store review time. Use `[skip ci]` to push those files without
   building. See `release/README.md`.
 - **Batch app releases: about once a week**, not per change — each one goes
   through Google/Apple tester review and the owner has to promote it. Release
