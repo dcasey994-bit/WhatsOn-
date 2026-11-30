@@ -109,6 +109,13 @@
   Cloudflare auto-configure.
 - Env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) in `.env` locally and Netlify env settings.
 
+## Feedback
+- "Send feedback" (profile menu and Account settings) opens `/feedback`
+  (`FeedbackPage.jsx`). The `feedback` Netlify function inserts into the
+  `feedback` table *as the user* (migration 019: insert-only, sender and email
+  set by a trigger, 10 an hour) and emails hello@ via Resend, Reply-To the
+  sender. Staff read it in /admin → Feedback (`staff_feedback()` RPC).
+
 ## Staff review (venues go live only once checked)
 - Migration 018. `venues.review_status` `pending` → `approved` | `rejected`; a venue
   is on the map only when approved (`venue_is_live()`, used by the events read

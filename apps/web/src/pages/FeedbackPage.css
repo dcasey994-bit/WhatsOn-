@@ -1,0 +1,48 @@
+.feedback-page {
+  min-height: 100dvh;
+  padding-bottom: calc(32px + var(--nav-height));
+}
+
+.fb-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.fb-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.fb-title { font-size: 18px; font-weight: 800; color: var(--text); }
+.fb-text { font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.fb-small { font-size: 12px; line-height: 1.45; color: var(--text-muted); margin-top: -4px; }
+.fb-error { font-size: 13px; color: var(--danger); }
+
+.fb-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-kind {
+  padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  color: var(--text-muted); background: var(--surface-tint-2); border: 1px solid var(--border);
+}
+.fb-kind.active { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+
+.fb-input {
+  width: 100%; padding: 12px; border-radius: 10px; font-size: 16px; font-family: inherit; line-height: 1.45;
+  color: var(--text); background: var(--bg); border: 1px solid var(--border); outline: none; resize: vertical;
+}
+.fb-input:focus { border-color: var(--accent); }
+
+.fb-actions { display: flex; gap: 8px; }
+.fb-btn {
+  flex: 1; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 800;
+  background: var(--accent); color: var(--accent-text);
+}
+.fb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.fb-btn-quiet { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+.fb-done { align-items: center; text-align: center; padding: 28px 16px; }
+.fb-done-tick {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 26px; font-weight: 900; background: var(--accent-dim); color: var(--accent);
+}
+.fb-done .fb-actions { width: 100%; margin-top: 4px; }
+
+@media (min-width: 1024px) {
+  .feedback-page > .fb-body { max-width: 640px; margin: 0 auto; width: 100%; }
+}

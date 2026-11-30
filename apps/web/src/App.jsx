@@ -21,6 +21,7 @@ import TermsPage from './pages/TermsPage.jsx'
 import DeleteAccountPage from './pages/DeleteAccountPage.jsx'
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
+import FeedbackPage from './pages/FeedbackPage.jsx'
 import { isNative } from './lib/platform.js'
 import BottomNav from './components/BottomNav.jsx'
 
@@ -104,6 +105,7 @@ export default function App() {
 
         {/* Account required */}
         <Route path="/settings" element={authed(<AccountSettingsPage />)} />
+        <Route path="/feedback" element={authed(<FeedbackPage />)} />
         {/* WhatsOn? staff: website only. Keeping staff tools out of the apps
             avoids Apple's "hidden features" rule; the database refuses staff
             actions from anyone not on the staff list anyway. */}

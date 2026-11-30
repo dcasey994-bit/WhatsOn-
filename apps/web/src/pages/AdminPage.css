@@ -35,6 +35,12 @@
 .ad-status-approved { background: var(--accent-dim); color: var(--accent); }
 .ad-status-rejected { background: var(--danger-bg); color: var(--danger); }
 
+.ad-fb-problem { background: var(--danger-bg); color: var(--danger); }
+.ad-fb-idea { background: var(--accent-dim); color: var(--accent); }
+.ad-fb-other { background: var(--surface-tint-2); color: var(--text-muted); }
+.ad-fb-message { font-size: 15px; line-height: 1.5; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ad-small a { color: var(--accent); }
+
 .ad-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 4px 0; font-size: 14px; }
 .ad-facts dt { color: var(--text-muted); }
 .ad-facts dd { color: var(--text); overflow-wrap: anywhere; }

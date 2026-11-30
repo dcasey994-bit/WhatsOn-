@@ -84,6 +84,12 @@ export async function fetchAudit() {
   return data || []
 }
 
+export async function fetchFeedback() {
+  const { data, error } = await supabase.rpc('staff_feedback', { lim: 200 })
+  if (error) throw friendly(error)
+  return data || []
+}
+
 // ── Managing staff (owner) ──────────────────────────────────────────────────
 
 export async function fetchStaff() {

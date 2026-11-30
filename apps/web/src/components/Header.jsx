@@ -114,6 +114,12 @@ export default function Header({ title, children }) {
             <button className="settings-link-btn" onClick={() => { setMenu(false); navigate('/settings') }}>
               Account settings →
             </button>
+            <button
+              className="settings-link-btn"
+              onClick={() => { setMenu(false); navigate('/feedback', { state: { from: window.location.pathname } }) }}
+            >
+              Send feedback →
+            </button>
             {staffRole && (
               <button className="settings-link-btn" onClick={() => { setMenu(false); navigate('/admin') }}>
                 Staff: review venues →

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import {
   myStaffRole, twoStepState, startTwoStepSetup, verifyTwoStep,
-  fetchReviewQueue, reviewVenue, fetchAudit, fetchStaff, addStaff, removeStaff,
+  fetchReviewQueue, reviewVenue, fetchAudit, fetchFeedback, fetchStaff, addStaff, removeStaff,
 } from '../data/staffStore.js'
 import { getUser } from '../data/authStore.js'
 import './AdminPage.css'
@@ -51,11 +51,13 @@ export default function AdminPage() {
       <div className="ad-tabs">
         <button className={tab === 'queue' ? 'active' : ''} onClick={() => setTab('queue')}>To review</button>
         <button className={tab === 'decided' ? 'active' : ''} onClick={() => setTab('decided')}>Decided</button>
+        <button className={tab === 'feedback' ? 'active' : ''} onClick={() => setTab('feedback')}>Feedback</button>
         <button className={tab === 'log' ? 'active' : ''} onClick={() => setTab('log')}>Activity</button>
         {role === 'owner' && <button className={tab === 'staff' ? 'active' : ''} onClick={() => setTab('staff')}>Staff</button>}
       </div>
       {tab === 'queue' && <Queue />}
       {tab === 'decided' && <Queue decided />}
+      {tab === 'feedback' && <FeedbackList />}
       {tab === 'log' && <Activity />}
       {tab === 'staff' && role === 'owner' && <StaffList />}
     </Shell>
@@ -245,6 +247,32 @@ function Activity() {
       ))}
     </div>
   )
+}
+
+// ── Feedback from users ─────────────────────────────────────────────────────
+const FEEDBACK_KIND = { problem: 'Problem', idea: 'Idea', other: 'Other' }
+
+function FeedbackList() {
+  const [rows, setRows] = useState(null)
+  const [error, setError] = useState(null)
+  useEffect(() => { fetchFeedback().then(setRows).catch(err => setError(err.message)) }, [])
+  if (error) return <p className="ad-error">{error}</p>
+  if (!rows) return <p className="ad-muted">Loading…</p>
+  if (!rows.length) return <p className="ad-muted">No feedback yet.</p>
+  return rows.map(f => (
+    <div key={f.id} className="ad-card">
+      <div className="ad-head">
+        <span className={`ad-status ad-fb-${f.kind}`}>{FEEDBACK_KIND[f.kind] || f.kind}</span>
+        <span className="ad-small">{when(f.created_at)}</span>
+      </div>
+      <p className="ad-fb-message">{f.message}</p>
+      <p className="ad-small">
+        {f.email ? <a href={`mailto:${f.email}?subject=${encodeURIComponent('Re: your WhatsOn? feedback')}`}>{f.email}</a> : 'unknown'}
+        {f.app_version && <> · {f.app_version}</>}
+        {f.page && <> · on {f.page}</>}
+      </p>
+    </div>
+  ))
 }
 
 // ── Staff (owner) ───────────────────────────────────────────────────────────

@@ -6,7 +6,6 @@ import { getTheme, setTheme } from '../data/themeStore.js'
 import Header from '../components/Header.jsx'
 import { getAppVersionLabel } from '../lib/appVersion.js'
 
-const SUPPORT_EMAIL = 'hello@whatsonapp.uk'
 import './AccountSettingsPage.css'
 
 export default function AccountSettingsPage() {
@@ -25,13 +24,6 @@ export default function AccountSettingsPage() {
     getAppVersionLabel().then(v => { if (active) setVersion(v) })
     return () => { active = false }
   }, [])
-
-  // Opens the phone's mail app with the build already filled in, so a report
-  // arrives saying which version and platform it is about.
-  const feedbackHref = `mailto:${SUPPORT_EMAIL}?` + new URLSearchParams({
-    subject: 'WhatsOn? feedback',
-    body: `\n\n\n—\nVersion: ${version}\nDevice: ${navigator.userAgent}`,
-  }).toString().replace(/\+/g, '%20')
 
   function handleTheme(t) {
     setTheme(t)
@@ -144,9 +136,9 @@ export default function AccountSettingsPage() {
         {/* About */}
         <section className="settings-section">
           <h2 className="settings-section-title">About</h2>
-          <a className="settings-link-row" href={feedbackHref}>
+          <button className="settings-link-row" onClick={() => navigate('/feedback', { state: { from: '/settings' } })}>
             <span>Send feedback</span><span className="settings-chevron">›</span>
-          </a>
+          </button>
           <button className="settings-link-row" onClick={() => navigate('/privacy')}>
             <span>Privacy Policy</span><span className="settings-chevron">›</span>
           </button>
