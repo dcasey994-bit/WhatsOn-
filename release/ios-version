@@ -1,4 +1,4 @@
-# 1.1.6 released 30 Nov 2026 (iOS retry: GitHub had no macOS runner free)
+# 1.1.7 released 30 Nov 2026: venues checked by staff before going live; no payments during launch
 # Changing this file and pushing starts the iOS release build — see README.md.
 # The one line that is not a comment is the version.
-1.1.6
+1.1.7
