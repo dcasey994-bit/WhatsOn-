@@ -110,6 +110,14 @@
   sender `WhatsOn? <no-reply@whatsonapp.uk>`), with branded templates for Confirm
   signup, Reset password and Change email (`docs/email-setup.md`). Supabase's own
   sender is limited to a few emails an hour — never switch back to it.
+- **Human mail is Google Workspace** (since 5 Dec 2026): MX → Google, SPF
+  `v=spf1 include:_spf.google.com ~all` (only one SPF record on the root),
+  DKIM selector `google`. hello@ is a Google **Group** (free; "Who can post" =
+  External, or app emails bounce) delivering to both team members. Resend's
+  own records live on `send.whatsonapp.uk` and are separate. DMARC is still
+  `p=none`; tighten to quarantine once Google and Resend mail have passed for
+  a couple of weeks. Cloudflare Email Routing is off — it clashes with
+  Workspace MX.
 - **whatsonapp.uk is registered and its DNS hosted at Cloudflare** (not Netlify).
   DNS changes go in Cloudflare → whatsonapp.uk → DNS → Records; records for
   Netlify must be grey-cloud "DNS only". Resend's records were added by its
