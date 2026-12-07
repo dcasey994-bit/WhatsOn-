@@ -97,8 +97,9 @@ phone browser, and nothing on the phone-sized pages has changed by accident.
 
 ## Stage 5 — Testers
 
-- [ ] **[You]** Get the list together: aim for **15 Android testers** (Google
-      needs 12 opted in for 14 days in a row), plus iPhone users
+- [x] **[You]** Get the list together: aim for **15 Android testers** (Google
+      needs 12 opted in for 14 days in a row), plus iPhone users — 12 opted in
+      by 7 Dec 2026, so the 14 days run to about 20–21 Dec
 - [ ] **[You]** Play: Testing → Closed testing → create track → upload the
       1.1.0 `.aab` → add the tester email list → share the opt-in link.
       Testers must tap **Become a tester** *and* install from Play.
