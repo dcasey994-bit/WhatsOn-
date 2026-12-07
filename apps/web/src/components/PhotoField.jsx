@@ -1,0 +1,145 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import Cropper from 'react-easy-crop'
+import { uploadEventImage } from '../data/eventsStore.js'
+import { canDecode, cropImage } from '../lib/cropImage.js'
+import './PhotoField.css'
+
+// Event photos and venue cover photos are shown cover-fitted in wide frames
+// (cards, the event and venue page heroes). Cropping to one wide shape means
+// what the venue frames is what people see.
+export const PHOTO_ASPECT = 16 / 9
+
+// A photo picker with a crop step: choose a photo, drag and zoom it inside the
+// frame, then it is cut to that frame, shrunk and uploaded. `onChange` gets the
+// public URL ('' when removed). `onBusyChange` lets the form disable its submit
+// button while the crop screen is open or the upload is running.
+export default function PhotoField({ label, hint, value, onChange, onBusyChange, onError, aspect = PHOTO_ASPECT }) {
+  const inputRef = useRef(null)
+  const [pending, setPending] = useState(null) // { file, src } while cropping
+  const [crop, setCrop] = useState({ x: 0, y: 0 })
+  const [zoom, setZoom] = useState(1)
+  const [area, setArea] = useState(null)
+  const [uploading, setUploading] = useState(false)
+
+  const busy = Boolean(pending) || uploading
+  useEffect(() => { onBusyChange?.(busy) }, [busy, onBusyChange])
+
+  // Release the preview's object URL when the crop screen closes.
+  useEffect(() => () => { if (pending) URL.revokeObjectURL(pending.src) }, [pending])
+
+  // Stop the page behind the crop screen scrolling while you drag.
+  useEffect(() => {
+    if (!pending) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [pending])
+
+  async function upload(file) {
+    setUploading(true)
+    onError?.(null)
+    try {
+      onChange(await uploadEventImage(file))
+    } catch {
+      onError?.('Could not upload the photo. Please try a smaller JPG or PNG.')
+    }
+    setUploading(false)
+  }
+
+  async function handlePick(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    // A GIF would lose its animation, and a photo this browser cannot open
+    // cannot be shown to crop — both go up as they are, as before.
+    if (file.type === 'image/gif' || !(await canDecode(file))) {
+      upload(file)
+      return
+    }
+    setCrop({ x: 0, y: 0 })
+    setZoom(1)
+    setArea(null)
+    setPending({ file, src: URL.createObjectURL(file) })
+  }
+
+  async function handleUse() {
+    const { file } = pending
+    const chosen = area
+    // Busy without a gap, so the form cannot be submitted mid-crop.
+    setUploading(true)
+    setPending(null)
+    if (!chosen) { upload(file); return }
+    let cropped
+    try {
+      cropped = await cropImage(file, chosen)
+    } catch {
+      cropped = file
+    }
+    upload(cropped)
+  }
+
+  return (
+    <div className="photo-field">
+      <span className="photo-field-label">{label}</span>
+      {value && (
+        <div
+          className="photo-field-preview"
+          style={{ backgroundImage: `url(${value})`, aspectRatio: aspect }}
+          role="img"
+          aria-label="Chosen photo"
+        />
+      )}
+      <div className="photo-field-actions">
+        <button type="button" className="photo-field-btn" onClick={() => inputRef.current?.click()} disabled={busy}>
+          {uploading ? 'Uploading…' : value ? 'Change photo' : 'Choose photo'}
+        </button>
+        {value && !uploading && (
+          <button type="button" className="photo-field-btn photo-field-remove" onClick={() => onChange('')}>
+            Remove
+          </button>
+        )}
+      </div>
+      <input ref={inputRef} type="file" accept="image/*" onChange={handlePick} hidden />
+      {hint && <span className="photo-field-hint">{hint}</span>}
+
+      {pending && createPortal(
+        <div className="photo-crop" role="dialog" aria-modal="true" aria-label="Crop photo">
+          <p className="photo-crop-title">Move and zoom to fit the frame</p>
+          <div className="photo-crop-area">
+            <Cropper
+              image={pending.src}
+              crop={crop}
+              zoom={zoom}
+              aspect={aspect}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={(_, pixels) => setArea(pixels)}
+              objectFit="cover"
+              showGrid={false}
+            />
+          </div>
+          <div className="photo-crop-controls">
+            <label className="photo-crop-zoom">
+              <span>Zoom</span>
+              <input
+                type="range"
+                min={1}
+                max={3}
+                step={0.01}
+                value={zoom}
+                onChange={e => setZoom(Number(e.target.value))}
+                aria-label="Zoom"
+              />
+            </label>
+            <div className="photo-crop-buttons">
+              <button type="button" className="photo-crop-cancel" onClick={() => setPending(null)}>Cancel</button>
+              <button type="button" className="photo-crop-use" onClick={handleUse}>Use photo</button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </div>
+  )
+}

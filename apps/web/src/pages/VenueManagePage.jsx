@@ -4,7 +4,7 @@ import { VENUE_HOME } from '../data/appMode.js'
 import { CATEGORIES, getCategory } from '../data/events.js'
 import {
   fetchVenueById, fetchVenueEvents, fetchPastVenueEvents,
-  createEvent, updateEvent, deleteEvent, uploadEventImage,
+  createEvent, updateEvent, deleteEvent,
   fetchVenueMembers, addVenueMember, removeVenueMember, updateMemberRole,
   updateVenue, normalizeWebsite, normalizeInstagram, deleteVenue, PAYMENTS_ENABLED,
   createEventSeries, updateEventSeriesFrom, deleteEventSeriesFrom, fetchVenueEventStats,
@@ -20,6 +20,7 @@ import VenueAttention from '../components/VenueAttention.jsx'
 import VenueBillingCard from '../components/VenueBillingCard.jsx'
 import VenueReviewCard from '../components/VenueReviewCard.jsx'
 import VenueChecklist from '../components/VenueChecklist.jsx'
+import PhotoField from '../components/PhotoField.jsx'
 import './VenuePage.css'
 import './VenueManagePage.css'
 
@@ -258,20 +259,6 @@ export default function VenueManagePage() {
     reloadEvents()
   }
 
-  async function handleImageUpload(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    setError(null)
-    try {
-      const url = await uploadEventImage(file)
-      setForm(f => ({ ...f, image_url: url }))
-    } catch {
-      setError('Could not upload image. Please try a smaller JPG or PNG.')
-    }
-    setUploading(false)
-  }
-
   function startEditVenue() {
     setVenueForm({
       name: venue.name,
@@ -288,20 +275,6 @@ export default function VenueManagePage() {
     setGeocoded({ lat: venue.lat, lng: venue.lng, display: venue.address })
     setVenueError(null)
     setView('edit-venue')
-  }
-
-  async function handleCoverUpload(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploadingCover(true)
-    setVenueError(null)
-    try {
-      const url = await uploadEventImage(file)
-      setVenueForm(f => ({ ...f, cover_image_url: url }))
-    } catch {
-      setVenueError('Could not upload the photo. Please try a smaller JPG or PNG.')
-    }
-    setUploadingCover(false)
   }
 
   function showTeam() {
@@ -525,18 +498,13 @@ export default function VenueManagePage() {
               Ticket link (optional)
               <input type="url" value={form.ticket_url} onChange={set('ticket_url')} placeholder="https://..." />
             </label>
-            <label>
-              Event image (optional)
-              {form.image_url && (
-                <div className="image-preview" style={{ backgroundImage: `url(${form.image_url})` }}>
-                  <button type="button" className="image-remove" onClick={() => setForm(f => ({ ...f, image_url: '' }))}>
-                    Remove
-                  </button>
-                </div>
-              )}
-              <input type="file" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
-              {uploading && <span className="upload-hint">Uploading…</span>}
-            </label>
+            <PhotoField
+              label="Event image (optional)"
+              value={form.image_url}
+              onChange={url => setForm(f => ({ ...f, image_url: url }))}
+              onBusyChange={setUploading}
+              onError={setError}
+            />
             <label>
               Description
               <textarea required value={form.description} onChange={set('description')} rows={4} placeholder="Tell people what to expect..." />
@@ -608,18 +576,13 @@ export default function VenueManagePage() {
             </label>
             <h4 className="form-subheading">Your public page</h4>
             <p className="form-note">What customers see when they tap your venue. All optional, but a photo and a line about you make a big difference.</p>
-            <label>
-              Cover photo
-              {venueForm.cover_image_url && (
-                <div className="image-preview" style={{ backgroundImage: `url(${venueForm.cover_image_url})` }}>
-                  <button type="button" className="image-remove" onClick={() => setVenueForm(f => ({ ...f, cover_image_url: '' }))}>
-                    Remove
-                  </button>
-                </div>
-              )}
-              <input type="file" accept="image/*" onChange={handleCoverUpload} disabled={uploadingCover} />
-              {uploadingCover && <span className="upload-hint">Uploading…</span>}
-            </label>
+            <PhotoField
+              label="Cover photo"
+              value={venueForm.cover_image_url}
+              onChange={url => setVenueForm(f => ({ ...f, cover_image_url: url }))}
+              onBusyChange={setUploadingCover}
+              onError={setVenueError}
+            />
             <label>
               About
               <textarea

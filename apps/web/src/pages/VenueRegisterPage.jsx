@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { venuePath, VENUE_HOME } from '../data/appMode.js'
-import { registerVenue, normalizeWebsite, notifyVenueSubmitted, uploadEventImage } from '../data/eventsStore.js'
+import { registerVenue, normalizeWebsite, notifyVenueSubmitted } from '../data/eventsStore.js'
 import AddressPicker from '../components/AddressPicker.jsx'
 import { VENUE_TYPES } from '../data/venueTypes.js'
 import Header from '../components/Header.jsx'
+import PhotoField from '../components/PhotoField.jsx'
 import './VenuePage.css'
 
 const BLANK_VENUE = {
@@ -32,21 +33,6 @@ export default function VenueRegisterPage() {
 
   function setV(field) {
     return e => setVenueForm(f => ({ ...f, [field]: e.target.value }))
-  }
-
-  async function handleCoverUpload(e) {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    setUploadingCover(true)
-    setError(null)
-    try {
-      const url = await uploadEventImage(file)
-      setVenueForm(f => ({ ...f, cover_image_url: url }))
-    } catch {
-      setError('Could not upload the photo. Please try a smaller JPG or PNG.')
-    }
-    setUploadingCover(false)
   }
 
   async function handleRegisterVenue(e) {
@@ -126,19 +112,14 @@ export default function VenueRegisterPage() {
             Website (optional)
             <input value={venueForm.website} onChange={setV('website')} placeholder="e.g. example.com" />
           </label>
-          <label>
-            Venue photo (optional)
-            {venueForm.cover_image_url && (
-              <div className="image-preview" style={{ backgroundImage: `url(${venueForm.cover_image_url})` }}>
-                <button type="button" className="image-remove" onClick={() => setVenueForm(f => ({ ...f, cover_image_url: '' }))}>
-                  Remove
-                </button>
-              </div>
-            )}
-            <input type="file" accept="image/*" onChange={handleCoverUpload} disabled={uploadingCover} />
-            {uploadingCover && <span className="upload-hint">Uploading…</span>}
-            <span className="form-hint">Shown at the top of your venue page. A photo of the bar or the front works well.</span>
-          </label>
+          <PhotoField
+            label="Venue photo (optional)"
+            hint="Shown at the top of your venue page. A photo of the bar or the front works well."
+            value={venueForm.cover_image_url}
+            onChange={url => setVenueForm(f => ({ ...f, cover_image_url: url }))}
+            onBusyChange={setUploadingCover}
+            onError={setError}
+          />
           <button type="submit" className="post-btn" disabled={saving || !geocoded || uploadingCover}>
             {saving ? 'Registering…' : 'Register venue'}
           </button>
