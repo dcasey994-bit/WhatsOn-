@@ -406,7 +406,8 @@ export default function VenueManagePage() {
 
   const isAdmin = venue?.memberRole === 'admin'
   const user = getUser()
-  const hasEventDraft = Boolean(eventDraftKey && loadDraft(eventDraftKey))
+  const eventDraft = eventDraftKey ? loadDraft(eventDraftKey) : null
+  const hasEventDraft = Boolean(eventDraft)
 
   // ── Event add/edit form ──────────────────────────────────────────────────
   if (view === 'add') {
@@ -828,6 +829,12 @@ export default function VenueManagePage() {
       </div>
 
       <div className="venue-dashboard">
+        {hasEventDraft && (
+          <p className="draft-note">
+            <span>Unfinished event: <strong>{eventDraft.form?.name?.trim() || 'untitled'}</strong></span>
+            <button type="button" onClick={startAddEvent}>Carry on</button>
+          </p>
+        )}
         {events.length === 0 ? (
           <div className="no-events">
             {eventTab === 'upcoming' ? (

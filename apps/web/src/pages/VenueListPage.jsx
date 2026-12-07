@@ -5,6 +5,8 @@ import { fetchMyVenues, getSubscriptionState, getReviewState, trialLabel, PAYMEN
 import { resolveVenueType } from '../data/venueTypes.js'
 import Header from '../components/Header.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
+import { getUser } from '../data/authStore.js'
+import { loadDraft } from '../lib/drafts.js'
 import './VenueListPage.css'
 
 function subBadge(venue) {
@@ -29,6 +31,20 @@ export default function VenueListPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const navigate = useNavigate()
+  // A venue they started registering and have not sent yet (lib/drafts.js).
+  const [draft] = useState(() => loadDraft(`venue.${getUser()?.id ?? 'anon'}`))
+  const draftCard = draft && (
+    <button className="vl-card vl-card-draft" onClick={() => navigate(NEW_VENUE_PATH)}>
+      <div className="vl-card-main">
+        <p className="vl-card-name">{draft.venueForm?.name?.trim() || 'Your new venue'}</p>
+        <p className="vl-card-addr">Not sent yet — tap to carry on</p>
+      </div>
+      <div className="vl-card-side">
+        <span className="vl-badge vl-badge-trial">Draft</span>
+        <span className="vl-chevron">›</span>
+      </div>
+    </button>
+  )
 
   function load() {
     setLoading(true)
@@ -49,7 +65,7 @@ export default function VenueListPage() {
       {!loading && !error && venues.length > 0 && (
         <div className="vl-add-bar">
           <button className="vl-add-btn" onClick={() => navigate(NEW_VENUE_PATH)}>
-            + Add another venue
+            {draft ? '+ Carry on with your new venue' : '+ Add another venue'}
           </button>
         </div>
       )}
@@ -60,14 +76,17 @@ export default function VenueListPage() {
         ) : error ? (
           <ErrorBanner message="Couldn't load your venues. Check your connection." onRetry={load} />
         ) : venues.length === 0 ? (
-          <div className="vl-empty">
-            <p>You haven&apos;t added a venue yet.</p>
-            <button className="vl-add-btn" onClick={() => navigate(NEW_VENUE_PATH)}>
-              + Add your first venue
-            </button>
-          </div>
+          draftCard || (
+            <div className="vl-empty">
+              <p>You haven&apos;t added a venue yet.</p>
+              <button className="vl-add-btn" onClick={() => navigate(NEW_VENUE_PATH)}>
+                + Add your first venue
+              </button>
+            </div>
+          )
         ) : (
           <>
+            {draftCard}
             {venues.map(venue => {
               const sub = subBadge(venue)
               const role = roleBadge(venue)

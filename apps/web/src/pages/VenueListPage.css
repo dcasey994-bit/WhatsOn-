@@ -156,3 +156,8 @@
 
   .vl-add-bar .vl-add-btn { width: auto; padding-left: 24px; padding-right: 24px; }
 }
+
+/* A venue they started registering but have not sent (lib/drafts.js) */
+.vl-card-draft {
+  border-style: dashed;
+}
