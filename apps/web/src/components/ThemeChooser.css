@@ -1,0 +1,115 @@
+.tc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.tc-sheet {
+  width: 100%;
+  max-width: 430px;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 22px 22px 0 0;
+  padding: 26px 20px calc(20px + var(--safe-bottom));
+  text-align: center;
+}
+
+.tc-logo {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.tc-title {
+  margin: 14px 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.tc-sub {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.tc-options {
+  display: flex;
+  gap: 12px;
+}
+
+.tc-option {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tc-option:hover,
+.tc-option:focus-visible {
+  border-color: var(--accent);
+}
+
+/* A tiny sketch of the app in each theme */
+.tc-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 120px;
+  padding: 10px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.tc-preview-light { background: #f4f4f8; border: 1px solid #e0e0ec; }
+.tc-preview-dark  { background: #0f0f14; border: 1px solid #2a2a36; }
+
+.tc-bar  { height: 14px; border-radius: 5px; }
+.tc-pill { width: 44%; height: 12px; border-radius: 999px; }
+.tc-line { height: 8px; border-radius: 4px; }
+.tc-short { width: 60%; }
+
+.tc-preview-light .tc-bar  { background: #ffffff; }
+.tc-preview-light .tc-pill { background: #009955; }
+.tc-preview-light .tc-line { background: #d8d8e4; }
+.tc-preview-dark .tc-bar   { background: #1a1a22; }
+.tc-preview-dark .tc-pill  { background: #00ff88; }
+.tc-preview-dark .tc-line  { background: #2c2c38; }
+
+.tc-label {
+  font-size: 15px;
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+
+.tc-skip {
+  margin-top: 16px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 8px;
+}
+
+/* Desktop: a centred card rather than a bottom sheet */
+@media (min-width: 1024px) {
+  .tc-backdrop { align-items: center; }
+  .tc-sheet { border-radius: 22px; padding-bottom: 24px; }
+}

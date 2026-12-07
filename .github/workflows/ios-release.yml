@@ -242,6 +242,11 @@ jobs:
           set_key NSLocationWhenInUseUsageDescription string \
             "WhatsOn? uses your location to centre the map on you and show how far away each event is."
 
+          # Lets the app set the status bar's text colour to match its own
+          # light/dark theme (@capacitor/status-bar, themeStore.js) rather than
+          # the phone's. Capacitor's template has it on; pinned so it stays on.
+          set_key UIViewControllerBasedStatusBarAppearance bool true
+
           # Version the store shows, and the build number it dedupes on.
           set_key CFBundleShortVersionString string "${{ env.VERSION_NAME }}"
           set_key CFBundleVersion            string "$BUILD_NUMBER"

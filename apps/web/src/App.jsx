@@ -5,6 +5,7 @@ import { homePathFor, goingOutPath, VENUE_HOME, NEW_VENUE_PATH, venuePath } from
 import { loadSavedFromDB, loadSavedVenuesFromDB } from './data/savedStore.js'
 import { loadGoingCounts } from './data/goingStore.js'
 import { EventsProvider } from './data/EventsContext.jsx'
+import ThemeChooser from './components/ThemeChooser.jsx'
 import SignInPage from './pages/SignInPage.jsx'
 import DiscoverPage from './pages/DiscoverPage.jsx'
 import BrowsePage from './pages/BrowsePage.jsx'
@@ -131,6 +132,7 @@ export default function App() {
         <Route path="*" element={<Navigate to={CUSTOMER_HOME} replace />} />
       </Routes>
       {!['/signin', '/reset-password'].includes(location.pathname) && <BottomNav />}
+      <ThemeChooser />
     </EventsProvider>
   )
 }

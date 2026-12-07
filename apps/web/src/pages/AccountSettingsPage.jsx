@@ -90,7 +90,7 @@ export default function AccountSettingsPage() {
         {/* Appearance */}
         <section className="settings-section">
           <h2 className="settings-section-title">Appearance</h2>
-          <p className="settings-hint">Choose your preferred colour scheme. Auto follows your device setting.</p>
+          <p className="settings-hint">Choose your preferred colour scheme. Auto follows your phone or computer's setting.</p>
           <div className="settings-toggle-row">
             <button
               className={`settings-toggle-btn ${theme === 'system' ? 'active' : ''}`}

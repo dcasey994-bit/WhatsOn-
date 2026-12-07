@@ -53,6 +53,12 @@
 - Leaflet + react-leaflet (dark map, CartoDB tiles). CARTO needs a free key since
   Sept 2026 or tiles say "API KEY REQUIRED": `VITE_CARTO_KEY`, see `src/lib/mapTiles.js`
 - Plain CSS, dark theme (`--bg: #0f0f14`, `--accent: #00ff88`), mobile-first (max-width 430px)
+- **Light by default; asked on first open.** `ThemeChooser.jsx` asks light or
+  dark once (not on /privacy, /terms, /reset-password, /delete-account); until
+  they pick, or if they skip, it is light. Stored in `whatson_theme`
+  (`light` | `dark` | `system`, Settings → Appearance), applied by an inline
+  script in index.html before the page draws, and by `themeStore.js` — which
+  also sets the apps' status bar icons (@capacitor/status-bar) to match.
 - **Desktop layout from 1024px wide**, same pages and URLs. The bottom tabs become
   a rail down the left, `#root` fills the window, and each page widens itself in
   an `@media (min-width: 1024px)` block in its own stylesheet. `.page-column`

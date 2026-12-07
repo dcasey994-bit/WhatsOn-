@@ -20,8 +20,18 @@
     <meta property="og:description" content="Discover live music, comedy, quizzes, karaoke and sports nights happening tonight in Clapham, Balham and Tooting." />
     <meta property="og:url" content="https://whatsonapp.uk" />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#0f0f14" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f4f4f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f4f4f8" />
+    <!-- Light unless they chose dark (or auto on a dark device). Set before
+         the page draws so it never flashes the other theme; themeStore.js
+         keeps it up to date after that. -->
+    <script>
+      (function () {
+        var t = 'light'
+        try { t = localStorage.getItem('whatson_theme') || 'light' } catch (e) {}
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
