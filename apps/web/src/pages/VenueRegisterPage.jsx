@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { venuePath, VENUE_HOME } from '../data/appMode.js'
 import { registerVenue, normalizeWebsite, notifyVenueSubmitted } from '../data/eventsStore.js'
@@ -6,6 +6,8 @@ import AddressPicker from '../components/AddressPicker.jsx'
 import { VENUE_TYPES } from '../data/venueTypes.js'
 import Header from '../components/Header.jsx'
 import PhotoField from '../components/PhotoField.jsx'
+import { getUser } from '../data/authStore.js'
+import { loadDraft, saveDraft, clearDraft, hasContent } from '../lib/drafts.js'
 import './VenuePage.css'
 
 const BLANK_VENUE = {
@@ -25,11 +27,33 @@ const ROLES = [
 
 export default function VenueRegisterPage() {
   const navigate = useNavigate()
-  const [venueForm, setVenueForm] = useState(BLANK_VENUE)
-  const [geocoded, setGeocoded] = useState(null)
+  // The form is kept on this device as they type (lib/drafts.js), so going
+  // back or leaving the app does not lose it. Read once, before the address
+  // picker mounts, so it opens on the saved pin.
+  const draftKey = `venue.${getUser()?.id ?? 'anon'}`
+  const [initialDraft] = useState(() => loadDraft(draftKey))
+  const [venueForm, setVenueForm] = useState(() => ({ ...BLANK_VENUE, ...initialDraft?.venueForm }))
+  const [geocoded, setGeocoded] = useState(() => initialDraft?.geocoded ?? null)
+  const [restored, setRestored] = useState(Boolean(initialDraft))
+  const [formKey, setFormKey] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
   const [uploadingCover, setUploadingCover] = useState(false)
+
+  useEffect(() => {
+    if (saving) return
+    if (hasContent(venueForm, BLANK_VENUE) || geocoded) saveDraft(draftKey, { venueForm, geocoded })
+    else clearDraft(draftKey)
+  }, [venueForm, geocoded, draftKey, saving])
+
+  function startAgain() {
+    clearDraft(draftKey)
+    setVenueForm(BLANK_VENUE)
+    setGeocoded(null)
+    setRestored(false)
+    setError(null)
+    setFormKey(k => k + 1)
+  }
 
   function setV(field) {
     return e => setVenueForm(f => ({ ...f, [field]: e.target.value }))
@@ -55,6 +79,7 @@ export default function VenueRegisterPage() {
       })
       // Staff check every venue before it goes on the map; tell them this one
       // is waiting. Best effort — it is in their queue regardless.
+      clearDraft(draftKey)
       await notifyVenueSubmitted(v)
       navigate(venuePath(v.id), { replace: true })
     } catch (err) {
@@ -72,6 +97,12 @@ export default function VenueRegisterPage() {
         <p className="venue-intro">
           Add your venue and start posting events — free while we launch. The WhatsOn? team checks every venue before it goes on the map, usually within a day.
         </p>
+        {restored && (
+          <p className="draft-note">
+            We've kept what you filled in last time.
+            <button type="button" onClick={startAgain}>Start again</button>
+          </p>
+        )}
         {error && <p className="form-error">{error}</p>}
         <form onSubmit={handleRegisterVenue}>
           <label>
@@ -79,6 +110,7 @@ export default function VenueRegisterPage() {
             <input required value={venueForm.name} onChange={setV('name')} placeholder="e.g. The Crooked Lantern" />
           </label>
           <AddressPicker
+            key={formKey}
             address={venueForm.address}
             onAddressChange={next => setVenueForm(f => ({ ...f, address: next }))}
             value={geocoded}

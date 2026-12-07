@@ -131,6 +131,15 @@
   set by a trigger, 10 an hour) and emails hello@ via Resend, Reply-To the
   sender. Staff read it in /admin → Feedback (`staff_feedback()` RPC).
 
+## Drafts and photos
+- **Unfinished forms are kept on the device** (`src/lib/drafts.js`, localStorage,
+  keyed by user; 30 days): venue registration, and a new event per venue. They
+  are cleared when the venue is registered / the event posted, or by "Start
+  again". Edits to existing events are not drafted.
+- **Every photo upload goes through `<PhotoField>`**: a 16:9 crop screen
+  (react-easy-crop), then `uploadEventImage`. GIFs and photos the browser
+  cannot open (HEIC on desktop) skip the crop.
+
 ## Staff review (venues go live only once checked)
 - Migration 018. `venues.review_status` `pending` → `approved` | `rejected`; a venue
   is on the map only when approved (`venue_is_live()`, used by the events read

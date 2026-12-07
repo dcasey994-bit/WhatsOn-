@@ -21,6 +21,7 @@ import VenueBillingCard from '../components/VenueBillingCard.jsx'
 import VenueReviewCard from '../components/VenueReviewCard.jsx'
 import VenueChecklist from '../components/VenueChecklist.jsx'
 import PhotoField from '../components/PhotoField.jsx'
+import { loadDraft, saveDraft, clearDraft, hasContent } from '../lib/drafts.js'
 import './VenuePage.css'
 import './VenueManagePage.css'
 
@@ -77,11 +78,26 @@ export default function VenueManagePage() {
   const [pendingDelete, setPendingDelete] = useState(null)
   const [stats, setStats] = useState({})
   const [uploadingCover, setUploadingCover] = useState(false)
+  const [draftRestored, setDraftRestored] = useState(false)
   const teamRef = useRef(null)
   const reloadEvents = useReloadEvents()
 
   // The billing card re-reads the venue after Stripe; fold that in.
   const mergeVenue = useCallback(fresh => setVenue(v => ({ ...v, ...fresh })), [])
+
+  // A new event being written is kept on this device as they type
+  // (lib/drafts.js), one per venue, so going back or leaving the app does not
+  // lose it. Edits to existing events are not drafted.
+  const eventDraftKey = venue ? `event.${venue.id}.${getUser()?.id ?? 'anon'}` : null
+  // Only ever saved here; cleared when the event is posted or they tap Start
+  // again. (Clearing on a blank form would also wipe it the moment an edit to
+  // another event is saved, which resets the form.)
+  const draftingNew = view === 'add' && !editingId
+  useEffect(() => {
+    if (!eventDraftKey || !draftingNew || saving) return
+    const typed = hasContent({ ...form, category: '' }, { ...BLANK_EVENT, category: '' }) || repeat !== 'none'
+    if (typed) saveDraft(eventDraftKey, { form, repeat, repeatUntil })
+  }, [eventDraftKey, draftingNew, saving, form, repeat, repeatUntil])
 
   // Drop ?activated / ?activate from the address once read (arrivalRef).
   useEffect(() => {
@@ -164,9 +180,11 @@ export default function VenueManagePage() {
           setSuccess('Event updated!')
         }
       } else if (dates.length > 1) {
+        clearDraft(eventDraftKey)
         await createEventSeries(venue.id, fields, dates)
         setSuccess(`Posted ${dates.length} dates!`)
       } else {
+        clearDraft(eventDraftKey)
         await createEvent(venue.id, fields)
         setSuccess('Event posted!')
       }
@@ -189,6 +207,7 @@ export default function VenueManagePage() {
     setEditingEvent(null)
     setSuccess(null)
     setError(null)
+    setDraftRestored(false)
   }
 
   function startAddEvent() {
@@ -198,7 +217,19 @@ export default function VenueManagePage() {
     setForm({ ...BLANK_EVENT, category: lastCategory || BLANK_EVENT.category })
     setEditingId(null)
     resetEventExtras()
+    const draft = eventDraftKey && loadDraft(eventDraftKey)
+    if (draft) {
+      setForm({ ...BLANK_EVENT, ...draft.form })
+      setRepeat(draft.repeat || 'none')
+      setRepeatUntil(draft.repeatUntil || '')
+      setDraftRestored(true)
+    }
     setView('add')
+  }
+
+  function startEventAgain() {
+    clearDraft(eventDraftKey)
+    startAddEvent()
   }
 
   // Everything about the event except its date, as a new event. The usual
@@ -375,6 +406,7 @@ export default function VenueManagePage() {
 
   const isAdmin = venue?.memberRole === 'admin'
   const user = getUser()
+  const hasEventDraft = Boolean(eventDraftKey && loadDraft(eventDraftKey))
 
   // ── Event add/edit form ──────────────────────────────────────────────────
   if (view === 'add') {
@@ -404,6 +436,12 @@ export default function VenueManagePage() {
           </div>
           {editingId && stats[editingId] && (
             <EventStats stats={stats[editingId]} className="form-stats" />
+          )}
+          {draftRestored && !editingId && (
+            <p className="draft-note">
+              We've kept the event you were writing.
+              <button type="button" onClick={startEventAgain}>Start again</button>
+            </p>
           )}
           <form onSubmit={handleAddEvent}>
             <label>
@@ -795,7 +833,7 @@ export default function VenueManagePage() {
             {eventTab === 'upcoming' ? (
               <>
                 <p>No upcoming events listed.</p>
-                <button className="add-first-btn" onClick={startAddEvent}>+ Add your first event</button>
+                <button className="add-first-btn" onClick={startAddEvent}>{hasEventDraft ? '+ Carry on with your event' : '+ Add your first event'}</button>
               </>
             ) : (
               <p>No past events yet.</p>
@@ -848,7 +886,7 @@ export default function VenueManagePage() {
         )}
 
         {eventTab === 'upcoming' && (
-          <button className="add-event-fab" onClick={startAddEvent}>+ Add Event</button>
+          <button className="add-event-fab" onClick={startAddEvent}>{hasEventDraft ? '+ Carry on with your draft event' : '+ Add Event'}</button>
         )}
       </div>
     </div>
