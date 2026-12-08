@@ -2,7 +2,7 @@
 // Run by .github/workflows/store-screenshots.yml (this cloud's network cannot
 // reach whatsonapp.uk or the map tiles); the PNGs land in store/screenshots/.
 //
-//   node scripts/store-screenshots.mjs            (needs `playwright` installed)
+//   SHOTS_EMAIL=… SHOTS_PASSWORD=… node scripts/store-screenshots.mjs   (needs `playwright`)
 //
 // The site below 1024px wide is the same code as the apps, so these are the
 // app's screens. It signs in as a demo account (SHOTS_EMAIL / SHOTS_PASSWORD,
