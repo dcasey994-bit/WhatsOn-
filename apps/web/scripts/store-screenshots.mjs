@@ -31,8 +31,10 @@ const HERE = {
 }
 
 const DEVICES = [
-  // App Store "iPhone 6.9-inch display": 1290 × 2796
-  { dir: 'iphone-6.9', width: 430, height: 932, scale: 3 },
+  // App Store "iPhone with Dynamic Island (medium display)", 6.1"/6.3":
+  // 1206 × 2622. App Store Connect asks for this size (Dec 2026), and
+  // refuses the 6.9" 1290 × 2796.
+  { dir: 'iphone-6.3', width: 402, height: 874, scale: 3 },
   // Google Play phone: 1080 × 2160 (Play refuses anything longer than 2:1)
   { dir: 'android-phone', width: 360, height: 720, scale: 3 },
 ]

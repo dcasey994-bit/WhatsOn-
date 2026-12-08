@@ -44,7 +44,7 @@
   support can't be removed.
 - **Store screenshots** come from `.github/workflows/store-screenshots.yml`,
   which runs `apps/web/scripts/store-screenshots.mjs` against the live site
-  (iPhone 6.9" 1290×2796, Play 1080×2160) and commits the PNGs to
+  (iPhone 6.3" 1206×2622 — what App Store Connect asks for; Play 1080×2160) and commits the PNGs to
   `apps/web/store/screenshots/`. Re-run from Actions or by editing the script.
 - **Batch app releases: about once a week**, not per change — each one goes
   through Google/Apple tester review and the owner has to promote it. Release
