@@ -17,8 +17,12 @@ const EVENT_ID = process.env.EVENT_ID || '32ca6248-e1b8-4e34-b9e4-35a9a635ef33'
 const VENUE_ID = process.env.VENUE_ID || 'bf456f9a-0430-43d6-9c76-5fcb19fff917'
 const OUT = process.env.OUT_DIR || 'store/screenshots'
 
-// Clapham Common, so the map opens over the busy part of South London.
-const HERE = { latitude: 51.4618, longitude: -0.1384 }
+// Tooting Broadway, where the live venues are today. Move it (LAT / LNG) as
+// venues sign up elsewhere.
+const HERE = {
+  latitude: Number(process.env.LAT || 51.4275),
+  longitude: Number(process.env.LNG || -0.1680),
+}
 
 const DEVICES = [
   // App Store "iPhone 6.9-inch display": 1290 × 2796
@@ -28,11 +32,11 @@ const DEVICES = [
 ]
 
 const SHOTS = [
-  { name: '1-map', path: '/going-out/events/discover', map: true },
-  { name: '2-list', path: '/going-out/events/browse' },
+  { name: '1-map', path: '/going-out/events/discover', map: true, busiest: true },
+  { name: '2-list', path: '/going-out/events/browse', busiest: true },
   { name: '3-event', path: `/event/${EVENT_ID}` },
   { name: '4-venue', path: `/venue/${VENUE_ID}` },
-  { name: '5-map-dark', path: '/going-out/events/discover', map: true, theme: 'dark' },
+  { name: '5-map-dark', path: '/going-out/events/discover', map: true, busiest: true, theme: 'dark' },
 ]
 
 async function settle(page, shot) {
@@ -41,8 +45,28 @@ async function settle(page, shot) {
     await page.waitForSelector('.leaflet-tile-loaded', { timeout: 30000 })
     await page.waitForSelector('.leaflet-marker-icon', { timeout: 30000 }).catch(() => {})
   }
+  if (shot.busiest) await pickBusiestDay(page, shot)
   // Let images fade in and the map finish easing to the location.
   await page.waitForTimeout(2500)
+}
+
+// Today may have nothing on: tap through the week's day chips and stay on
+// the one showing the most (pins on the map, the "N events" count on Browse).
+async function pickBusiestDay(page, shot) {
+  const chips = page.locator('.day-strip .day-chip')
+  const n = await chips.count()
+  let best = 0, bestCount = -1
+  for (let i = 0; i < n; i++) {
+    await chips.nth(i).click()
+    await page.waitForTimeout(400)
+    const count = shot.map
+      ? await page.locator('.leaflet-marker-icon').count()
+      : parseInt(await page.locator('.event-count').innerText(), 10) || 0
+    if (count > bestCount) { best = i; bestCount = count }
+  }
+  await chips.nth(best).click()
+  console.log(`${shot.name}: day ${best} has ${bestCount}`)
+  await page.waitForTimeout(800)
 }
 
 const browser = await chromium.launch()
