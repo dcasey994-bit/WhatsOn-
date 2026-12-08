@@ -39,6 +39,10 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Take the screenshots
+        env:
+          # The demo reviewer account, so the demo venues and events show.
+          SHOTS_EMAIL: ${{ secrets.SHOTS_EMAIL }}
+          SHOTS_PASSWORD: ${{ secrets.SHOTS_PASSWORD }}
         run: node scripts/store-screenshots.mjs
 
       - name: Commit them

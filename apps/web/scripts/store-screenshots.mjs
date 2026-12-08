@@ -5,23 +5,23 @@
 //   node scripts/store-screenshots.mjs            (needs `playwright` installed)
 //
 // The site below 1024px wide is the same code as the apps, so these are the
-// app's screens. EVENT_ID / VENUE_ID pick what is featured; the defaults are
-// The Antelope's weekly quiz — pick a later date once that one has passed.
+// app's screens. It signs in as a demo account (SHOTS_EMAIL / SHOTS_PASSWORD,
+// GitHub secrets — the reviewer account), which sees the demo venues and
+// events; signed out, only live venues show.
 
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const SITE = process.env.SITE_URL || 'https://whatsonapp.uk'
-const EVENT_ID = process.env.EVENT_ID || '32ca6248-e1b8-4e34-b9e4-35a9a635ef33'
-const VENUE_ID = process.env.VENUE_ID || 'bf456f9a-0430-43d6-9c76-5fcb19fff917'
+const EMAIL = process.env.SHOTS_EMAIL
+const PASSWORD = process.env.SHOTS_PASSWORD
 const OUT = process.env.OUT_DIR || 'store/screenshots'
 
-// Tooting Broadway, where the live venues are today. Move it (LAT / LNG) as
-// venues sign up elsewhere.
+// Clapham Common, in the middle of the demo venues (LAT / LNG to move it).
 const HERE = {
-  latitude: Number(process.env.LAT || 51.4275),
-  longitude: Number(process.env.LNG || -0.1680),
+  latitude: Number(process.env.LAT || 51.4618),
+  longitude: Number(process.env.LNG || -0.1384),
 }
 
 const DEVICES = [
@@ -34,8 +34,9 @@ const DEVICES = [
 const SHOTS = [
   { name: '1-map', path: '/going-out/events/discover', map: true, busiest: true },
   { name: '2-list', path: '/going-out/events/browse', busiest: true },
-  { name: '3-event', path: `/event/${EVENT_ID}` },
-  { name: '4-venue', path: `/venue/${VENUE_ID}` },
+  // The first event on Browse's busiest day, then its venue.
+  { name: '3-event', path: '/going-out/events/browse', busiest: true, tap: ['.event-card'] },
+  { name: '4-venue', path: '/going-out/events/browse', busiest: true, tap: ['.event-card', '.venue-card'] },
   { name: '5-map-dark', path: '/going-out/events/discover', map: true, busiest: true, theme: 'dark' },
 ]
 
@@ -46,6 +47,11 @@ async function settle(page, shot) {
     await page.waitForSelector('.leaflet-marker-icon', { timeout: 30000 }).catch(() => {})
   }
   if (shot.busiest) await pickBusiestDay(page, shot)
+  for (const selector of shot.tap || []) {
+    await page.locator(selector).first().click()
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
+    await page.waitForTimeout(800)
+  }
   // Let images fade in and the map finish easing to the location.
   await page.waitForTimeout(2500)
 }
@@ -70,6 +76,33 @@ async function pickBusiestDay(page, shot) {
 }
 
 const browser = await chromium.launch()
+
+// Sign in once; every shot reuses the session.
+if (!EMAIL || !PASSWORD) {
+  console.error('::error::Set the SHOTS_EMAIL and SHOTS_PASSWORD secrets (the demo reviewer account)')
+  process.exit(1)
+}
+let session
+{
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  await context.addInitScript(() => { try { localStorage.setItem('whatson_theme', 'light') } catch { /* ignore */ } })
+  const page = await context.newPage()
+  await page.goto(SITE + '/signin', { waitUntil: 'domcontentloaded', timeout: 60000 })
+  await page.getByRole('button', { name: 'Continue with Email' }).click()
+  await page.locator('input[type=email]').fill(EMAIL)
+  await page.locator('input[type=password]').fill(PASSWORD)
+  await page.locator('button[type=submit]').click()
+  try {
+    await page.waitForURL(url => !url.pathname.startsWith('/signin'), { timeout: 30000 })
+  } catch {
+    console.error('::error::Could not sign in as the demo account — check SHOTS_EMAIL / SHOTS_PASSWORD')
+    process.exit(1)
+  }
+  session = await context.storageState()
+  await context.close()
+  console.log('signed in')
+}
+
 let failed = 0
 for (const device of DEVICES) {
   const dir = join(OUT, device.dir)
@@ -83,6 +116,7 @@ for (const device of DEVICES) {
       geolocation: HERE,
       permissions: ['geolocation'],
       serviceWorkers: 'block',
+      storageState: session,
       locale: 'en-GB',
       timezoneId: 'Europe/London',
     })
