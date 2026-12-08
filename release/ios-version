@@ -1,4 +1,4 @@
-# 1.1.9 released 7 Dec 2026: venue photo on registration, crop photos before upload, drafts kept, light/dark asked on first open
+# 1.1.10 released 8 Dec 2026: iPhone-only build (no iPad), for the App Store submission
 # Changing this file and pushing starts the iOS release build — see README.md.
 # The one line that is not a comment is the version.
-1.1.9
+1.1.10
