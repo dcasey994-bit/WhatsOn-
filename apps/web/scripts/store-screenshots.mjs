@@ -17,6 +17,12 @@ const SITE = process.env.SITE_URL || 'https://whatsonapp.uk'
 const EMAIL = process.env.SHOTS_EMAIL
 const PASSWORD = process.env.SHOTS_PASSWORD
 const OUT = process.env.OUT_DIR || 'store/screenshots'
+// Featured on the event and venue shots: a demo venue with a varied week
+// (St John's Tavern — quiz, wings night, live music) and its Friday music
+// night. Override with VENUE_ID / EVENT_ID; once the event has passed, its
+// page still opens but shows it as past, so pick a newer one.
+const VENUE_ID = process.env.VENUE_ID || '38d514b0-7e18-4a74-b5c2-f46ed2a61ca4'
+const EVENT_ID = process.env.EVENT_ID || 'd85c69cf-9802-45a9-afc3-b4176a68e5e0'
 
 // Clapham Common, in the middle of the demo venues (LAT / LNG to move it).
 const HERE = {
@@ -34,9 +40,8 @@ const DEVICES = [
 const SHOTS = [
   { name: '1-map', path: '/going-out/events/discover', map: true, busiest: true },
   { name: '2-list', path: '/going-out/events/browse', busiest: true },
-  // The first event on Browse's busiest day, then its venue.
-  { name: '3-event', path: '/going-out/events/browse', busiest: true, tap: ['.event-card'] },
-  { name: '4-venue', path: '/going-out/events/browse', busiest: true, tap: ['.event-card', '.venue-card'] },
+  { name: '3-event', path: `/event/${EVENT_ID}` },
+  { name: '4-venue', path: `/venue/${VENUE_ID}` },
   { name: '5-map-dark', path: '/going-out/events/discover', map: true, busiest: true, theme: 'dark' },
 ]
 
