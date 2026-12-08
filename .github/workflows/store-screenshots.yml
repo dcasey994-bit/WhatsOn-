@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   screenshots:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.57 has no browser build for newer Ubuntu.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
