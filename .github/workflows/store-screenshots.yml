@@ -1,0 +1,52 @@
+# Takes the App Store and Google Play screenshots from the live site and
+# commits them to apps/web/store/screenshots/. Runs when the script or this
+# file changes, or from Actions → Store screenshots → Run workflow.
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/live-events-map-vRHxH]
+    paths:
+      - apps/web/scripts/store-screenshots.mjs
+      - .github/workflows/store-screenshots.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-screenshots
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright (not one of the app's dependencies)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+
+      - name: Take the screenshots
+        run: node scripts/store-screenshots.mjs
+
+      - name: Commit them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/screenshots
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          # [skip netlify]: pictures for the stores, not the website.
+          git commit -m "Store screenshots from whatsonapp.uk [skip netlify] [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

@@ -342,14 +342,23 @@ jobs:
           # archive then fails with "App.entitlements could not be opened".
           # The App target is the only one with PRODUCT_BUNDLE_IDENTIFIER and
           # CODE_SIGN_STYLE in the template, which is what anchors the edit.
+          #
+          # iPhone only (TARGETED_DEVICE_FAMILY 1, not the template's "1,2"):
+          # the app is a phone layout, and an iPad build makes Apple ask for
+          # iPad screenshots and review it on an iPad. iPads can still run it
+          # in iPhone mode. Once the app has been public with iPad support,
+          # it can never be removed, so do not switch this back lightly.
           PBX=App.xcodeproj/project.pbxproj
           perl -0pi -e '
-            s{PRODUCT_BUNDLE_IDENTIFIER = [^;]*;}{PRODUCT_BUNDLE_IDENTIFIER = $ENV{BUNDLE_ID}; CODE_SIGN_ENTITLEMENTS = App/App.entitlements; DEVELOPMENT_TEAM = $ENV{TEAM_ID}; PROVISIONING_PROFILE_SPECIFIER = "$ENV{PROFILE_NAME}"; "CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";}g;
+            s{^[ \t]*TARGETED_DEVICE_FAMILY = [^;]*;\n}{}mg;
+            s{PRODUCT_BUNDLE_IDENTIFIER = [^;]*;}{PRODUCT_BUNDLE_IDENTIFIER = $ENV{BUNDLE_ID}; CODE_SIGN_ENTITLEMENTS = App/App.entitlements; DEVELOPMENT_TEAM = $ENV{TEAM_ID}; PROVISIONING_PROFILE_SPECIFIER = "$ENV{PROFILE_NAME}"; "CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution"; TARGETED_DEVICE_FAMILY = 1;}g;
             s{CODE_SIGN_STYLE = Automatic;}{CODE_SIGN_STYLE = Manual;}g;
           ' "$PBX"
           # Both the Debug and Release configurations of the App target.
           test "$(grep -c 'CODE_SIGN_ENTITLEMENTS = App/App.entitlements' "$PBX")" -eq 2 \
             || { echo "::error::Could not set the App target's signing settings"; grep -n 'PRODUCT_BUNDLE_IDENTIFIER\|CODE_SIGN' "$PBX"; exit 1; }
+          test "$(grep -c 'TARGETED_DEVICE_FAMILY' "$PBX")" -eq 2 \
+            || { echo "::error::Could not make the app iPhone-only"; grep -n 'TARGETED_DEVICE_FAMILY' "$PBX"; exit 1; }
           grep -n 'PRODUCT_BUNDLE_IDENTIFIER\|CODE_SIGN_STYLE' "$PBX"
 
           xcodebuild archive \

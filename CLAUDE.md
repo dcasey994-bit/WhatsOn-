@@ -39,6 +39,13 @@
   availability (a queued job is cancelled after ~15 min — just re-run) and
   store review time. Use `[skip ci]` to push those files without
   building. See `release/README.md`.
+- **The iOS app is iPhone-only** (TARGETED_DEVICE_FAMILY 1, set in
+  `ios-release.yml`, from 1.1.10). Never ship an iPad build: once public, iPad
+  support can't be removed.
+- **Store screenshots** come from `.github/workflows/store-screenshots.yml`,
+  which runs `apps/web/scripts/store-screenshots.mjs` against the live site
+  (iPhone 6.9" 1290×2796, Play 1080×2160) and commits the PNGs to
+  `apps/web/store/screenshots/`. Re-run from Actions or by editing the script.
 - **Batch app releases: about once a week**, not per change — each one goes
   through Google/Apple tester review and the owner has to promote it. Release
   straight away only for something badly broken (crash, sign-in, unusable
