@@ -46,7 +46,8 @@ const SHOTS = [
 ]
 
 async function settle(page, shot) {
-  await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {})
+  // The live connection to Supabase keeps the network busy, so cap the wait.
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
   if (shot.map) {
     await page.waitForSelector('.leaflet-tile-loaded', { timeout: 30000 })
     await page.waitForSelector('.leaflet-marker-icon', { timeout: 30000 }).catch(() => {})
