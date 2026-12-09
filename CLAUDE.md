@@ -173,8 +173,8 @@
   No quick-filter chips (owner's choice). Demo venues/events are tagged for App Review.
 
 ## Food & Drink Specials
-- Migration 024, `venue_specials` table: happy hours, set menus, tasting
-  clubs… kept on the **venue, not the events map** (owner's choice). Each runs
+- Migration 024, `venue_specials` table: happy hours, 2-for-1, set menus,
+  brunch, roasts… kept on the **venue, not the events map** (owner's choice). Each runs
   every week (days + times) or on one date (drops out once past); London time,
   end ≤ start runs past midnight. Kinds in `src/data/specials.js` and the table's
   check. **Any venue member (Events Managers too) manages them** — dashboard →
@@ -266,4 +266,4 @@
 - South London focus: Clapham, Balham, Tooting
 - Two-sided marketplace: customers discover events on a map; venues self-list events
 - Events and venues live in Supabase; there is no mock/fallback data. `apps/web/src/data/events.js` holds only the category definitions.
-- Event categories: Live Music, Entertainment (comedy, drag, cabaret, karaoke), Quiz Night, Live Sports. Retired keys are remapped by `getCategory()`.
+- Event categories: Live Music, Entertainment (comedy, drag, cabaret, karaoke), Quiz Night, Live Sports, Food & Drink (`food`, since migration 025: hosted occasions — tastings, supper clubs, meet the brewer; regular deals are venue specials instead). Retired keys are remapped by `getCategory()`. Apps built before 025 show `food` as Live Music.

@@ -12,7 +12,6 @@ export const SPECIAL_KINDS = [
   { key: 'two_for_one',       label: '2-for-1',           icon: '✌️', words: ['2 for 1', 'two for one', 'bogof', 'deal'] },
   { key: 'set_menu',          label: 'Set menu',          icon: '🍽', words: ['set menu', 'dinner', 'menu'] },
   { key: 'bottomless_brunch', label: 'Bottomless brunch', icon: '🥂', words: ['brunch', 'bottomless', 'prosecco'] },
-  { key: 'tasting_club',      label: 'Tasting club',      icon: '🍷', words: ['tasting', 'wine', 'whisky', 'beer tasting'] },
   { key: 'sunday_roast',      label: 'Sunday roast',      icon: '🍖', words: ['roast', 'sunday lunch'] },
   { key: 'kids_eat_free',     label: 'Kids eat free',     icon: '🧒', words: ['kids', 'children', 'family'] },
 ]

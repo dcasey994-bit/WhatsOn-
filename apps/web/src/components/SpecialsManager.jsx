@@ -97,7 +97,7 @@ export default function SpecialsManager({ venueId }) {
   return (
     <div className="sp-manager">
       {loaded && !specials.length && !form && (
-        <p className="sp-empty">Happy hours, set menus, tasting clubs… Customers see them on your page, and on the map card while they're on.</p>
+        <p className="sp-empty">Regular deals: happy hours, 2-for-1s, set menus, Sunday roasts… Customers see them on your page, and on the map card while they're on. Tastings, supper clubs and other hosted nights go in as Food &amp; Drink events.</p>
       )}
       <SpecialsList
         specials={specials.filter(s => s.id !== editingId)}

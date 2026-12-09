@@ -45,6 +45,7 @@
   --cat-comedy: #ffab00;
   --cat-quiz: #2979ff;
   --cat-sports: #ff4081;
+  --cat-food: #a142f4;
 
   /* Safe areas — 0 everywhere except a notched phone, where the app runs
      full-bleed under the status bar and home indicator. Needs

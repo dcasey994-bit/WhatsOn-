@@ -47,6 +47,13 @@ export const EVENT_TAGS = [
   { key: 'f1',             label: 'F1',                icon: '🏎', category: 'sports', words: ['f1', 'formula 1', 'formula one', 'grand prix'] },
   { key: 'boxing',         label: 'Boxing',            icon: '🥊', category: 'sports', words: ['boxing', 'fight', 'ufc'] },
   { key: 'darts',          label: 'Darts',             icon: '🎯', category: 'sports', words: ['darts'] },
+  { key: 'tasting',        label: 'Tasting',           icon: '🥃', category: 'food',   words: ['tasting', 'whisky', 'whiskey', 'wine', 'gin', 'beer tasting'] },
+  { key: 'supper_club',    label: 'Supper club',       icon: '🍽', category: 'food',   words: ['supper club', 'dinner', 'supper'] },
+  { key: 'meet_brewer',    label: 'Meet the brewer',   icon: '🍺', category: 'food',   words: ['brewer', 'tap takeover', 'brewery', 'craft beer'] },
+  { key: 'cooking_class',  label: 'Cooking class',     icon: '👩‍🍳', category: 'food',   words: ['cooking', 'class', 'masterclass', 'workshop', 'cocktail class'] },
+  { key: 'food_popup',     label: 'Food pop-up',       icon: '🌮', category: 'food',   words: ['pop up', 'popup', 'market', 'street food', 'residency'] },
+  { key: 'food_festival',  label: 'Food festival',     icon: '🎪', category: 'food',   words: ['festival', 'beer festival', 'oktoberfest'] },
+  { key: 'pairing_dinner', label: 'Pairing dinner',    icon: '🍷', category: 'food',   words: ['pairing', 'wine dinner', 'tasting menu'] },
   { key: 'adults_only',    label: '18+',               icon: '🔞', category: null,     words: ['18', 'adults'] },
   { key: 'family',         label: 'Family friendly',   icon: '👨‍👩‍👧', category: null,     words: ['kids', 'children', 'family'] },
 ]

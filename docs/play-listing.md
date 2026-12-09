@@ -26,7 +26,9 @@ WhatsOn? puts every gig, comedy night, pub quiz and live sports screening in Cla
 
 WHAT YOU CAN DO
 • See tonight's events on a map, centred on where you are
-• Filter by Live Music, Entertainment (comedy, drag, cabaret, karaoke), Quiz Night and Live Sports
+• Filter by Live Music, Entertainment (comedy, drag, cabaret, karaoke), Quiz Night, Live Sports and Food & Drink (tastings, supper clubs)
+• Advanced search: beer gardens, dog-friendly, step-free, free entry, food served and more
+• Each venue's opening times, kitchen times and food & drink specials, like happy hour
 • Browse what's coming up this week
 • Save events you like and mark the ones you're going to
 • See how many others are going
