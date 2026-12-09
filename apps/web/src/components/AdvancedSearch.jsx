@@ -19,7 +19,7 @@ export function AdvancedButton({ state, mode, onClick, className = '' }) {
       onClick={onClick}
       aria-label={n ? `Advanced search, ${n} on` : 'Advanced search'}
     >
-      <span aria-hidden="true">⚙</span> Advanced{n ? ` (${n})` : ''}
+      <span aria-hidden="true">🔍</span> Advanced{n ? ` (${n})` : ''}
     </button>
   )
 }

@@ -164,7 +164,7 @@
 - Shown as chips on event and venue pages (`TagChips` — tapping one opens
   Browse filtered to it) and on the map cards. The search box matches them
   and their everyday words (`words` in tags.js), every word typed must match.
-- **Advanced search** (`AdvancedSearch.jsx`, `data/advancedSearch.js`): the ⚙
+- **Advanced search** (`AdvancedSearch.jsx`, `data/advancedSearch.js`): the 🔍
   Advanced button — beside the search box on Browse, first in the filter row on
   Discover. Filters are held in memory (kept while the app is open, reset next
   open), shared by both pages, applied on the phone to the loaded events.
