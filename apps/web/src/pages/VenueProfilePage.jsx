@@ -6,6 +6,8 @@ import VenueSaveButton from '../components/VenueSaveButton.jsx'
 import EventCard from '../components/EventCard.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import ReportHide from '../components/ReportHide.jsx'
+import OpeningHours from '../components/OpeningHours.jsx'
+import { hasHours } from '../data/openingHours.js'
 import './detail-shared.css'
 import './VenueProfilePage.css'
 
@@ -108,12 +110,6 @@ export default function VenueProfilePage() {
               {venue.address}
             </a>
           </div>
-          {venue.opening_hours && (
-            <div className="detail-row">
-              <span className="detail-row-label">Hours</span>
-              <span className="detail-row-value">{venue.opening_hours}</span>
-            </div>
-          )}
           {venue.phone && (
             <div className="detail-row">
               <span className="detail-row-label">Phone</span>
@@ -151,6 +147,12 @@ export default function VenueProfilePage() {
               browsing for a night out should see. It stays visible in venue
               management. */}
         </section>
+
+        {(hasHours(venue.hours) || hasHours(venue.kitchen_hours) || venue.opening_hours) && (
+          <section className="detail-section">
+            <OpeningHours venue={venue} />
+          </section>
+        )}
 
         <section className="vp-events-section">
           <h2 className="section-label">

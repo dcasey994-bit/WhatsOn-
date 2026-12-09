@@ -83,7 +83,7 @@ export function EventsProvider({ children }) {
     const syncRow = async id => {
       const { data } = await supabase
         .from('events')
-        .select('*, venues(name, address, lat, lng)')
+        .select('*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours)')
         .eq('id', id)
         // maybeSingle, not single: zero rows is a legitimate answer here — the
         // event may have been edited out of view rather than deleted.

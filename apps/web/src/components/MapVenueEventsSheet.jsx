@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom'
 import { getCategory } from '../data/events.js'
 import { formatTimeRange } from '../data/eventTime.js'
+import { areaFromAddress } from '../lib/area.js'
+import MapCardHero from './MapCardHero.jsx'
 import './map-sheet.css'
-import './MapVenueEventsSheet.css'
+import './map-card.css'
 
 // Shown when a map pin covers more than one event at the same venue. Tapping
 // straight through to a single event would be a guess about which one the
@@ -12,50 +14,45 @@ export default function MapVenueEventsSheet({ group, onClose }) {
   if (!group) return null
 
   const { venue, venueId, events } = group
+  const first = events[0] || {}
+  const area = areaFromAddress(first.address)
 
   return (
-    <div className="map-sheet">
-      <div className="sheet-drag-bar" />
-
-      <div className="sheet-inner">
-        <div className="sheet-top-row">
-          <span className="mve-count">{events.length} events</span>
-          <button className="sheet-close" onClick={onClose} aria-label="Close">✕</button>
-        </div>
-
-        {venueId ? (
-          <button
-            className="sheet-title mve-venue-link"
-            onClick={() => navigate(`/venue/${venueId}`)}
-          >
-            {venue} ›
-          </button>
-        ) : (
-          <h3 className="sheet-title">{venue}</h3>
-        )}
-
-        <ul className="mve-list">
+    <div className="map-sheet mc" role="dialog" aria-label={venue}>
+      <MapCardHero
+        image={first.venueCover || events.find(e => e.image)?.image}
+        color="#009955"
+        icon="📍"
+        badge={`${events.length} events`}
+        onClose={onClose}
+      />
+      <div className="mc-body">
+        <h3 className="mc-title">{venue}</h3>
+        {area && <p className="mc-area">{area}</p>}
+        <ul className="mc-list">
           {events.map(event => {
             const cat = getCategory(event.category)
             return (
               <li key={event.id}>
-                <button
-                  className="mve-row"
-                  onClick={() => navigate(`/event/${event.id}`)}
-                >
-                  <span className="mve-dot" style={{ background: cat.color }} />
-                  <span className="mve-row-main">
-                    <span className="mve-row-name">{event.name}</span>
-                    <span className="mve-row-meta">{cat.label} · {formatTimeRange(event.time, event.endTime)}</span>
+                <button className="mc-row" onClick={() => navigate(`/event/${event.id}`)}>
+                  <span className="mc-dot" style={{ background: cat.color }} />
+                  <span className="mc-row-main">
+                    <span className="mc-row-name">{event.name}</span>
+                    <span className="mc-row-meta">
+                      {cat.label} · {formatTimeRange(event.time, event.endTime)} · {event.price === 0 ? 'Free' : `£${event.price}`}
+                    </span>
                   </span>
-                  <span className="mve-row-price">
-                    {event.price === 0 ? 'Free' : `£${event.price}`}
-                  </span>
+                  <span className="mc-chev">›</span>
                 </button>
               </li>
             )
           })}
         </ul>
+        {venueId && (
+          <div className="mc-actions">
+            <button className="mc-primary" onClick={() => navigate(`/venue/${venueId}`)}>View venue</button>
+          </div>
+        )}
       </div>
     </div>
   )

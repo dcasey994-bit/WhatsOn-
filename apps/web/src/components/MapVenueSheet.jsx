@@ -1,43 +1,85 @@
 import { useNavigate } from 'react-router-dom'
-import { resolveVenueType } from '../data/venueTypes.js'
+import { getCategory } from '../data/events.js'
+import { resolveVenueType, getVenueTypeColor } from '../data/venueTypes.js'
+import { distanceKm, formatDistance } from '../data/location.js'
+import { statusNow, statusText } from '../data/openingHours.js'
+import { areaFromAddress } from '../lib/area.js'
 import VenueSaveButton from './VenueSaveButton.jsx'
+import MapCardHero from './MapCardHero.jsx'
+import { VENUE_ICON } from '../data/mapIcons.js'
 import './map-sheet.css'
-import './MapVenueSheet.css'
+import './map-card.css'
 
-export default function MapVenueSheet({ venue, eventCount = 0, onClose }) {
+const SHOWN = 3
+
+// A venue tapped on the Venues map: its photo, whether it's open, and the
+// next few events.
+export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
   const navigate = useNavigate()
-
   if (!venue) return null
 
+  const type = resolveVenueType(venue.type) || 'Other'
+  const area = areaFromAddress(venue.address)
+  const distance = coords ? formatDistance(distanceKm(coords.lat, coords.lng, venue.lat, venue.lng)) : null
+  const street = (venue.address || '').split(',')[0]
+  const place = [area || street, distance && `${distance} away`].filter(Boolean).join(' · ')
+  const open = statusNow(venue.hours)
+  const kitchen = statusNow(venue.kitchen_hours)
+  const upcoming = [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+
   return (
-    <div className="map-sheet">
-      <div className="sheet-drag-bar" />
+    <div className="map-sheet mc" role="dialog" aria-label={venue.name}>
+      <MapCardHero
+        image={venue.cover_image_url}
+        color={getVenueTypeColor(type)}
+        icon={VENUE_ICON[type] || '📍'}
+        badge={type}
+        badgeColor="#0f0f14"
+        onClose={onClose}
+      />
+      <div className="mc-body">
+        <h3 className="mc-title">{venue.name}</h3>
+        {place && <p className="mc-area">{place}</p>}
 
-      <div className="sheet-inner">
-        <div className="sheet-top-row">
-          <span className="cat-badge-sm venue-sheet-badge">{resolveVenueType(venue.type) || 'Venue'}</span>
-          <div className="venue-sheet-top-right">
-            <VenueSaveButton venueId={venue.id} />
-            <button className="sheet-close" onClick={onClose} aria-label="Close">✕</button>
+        {(open || kitchen) && (
+          <div className="mc-tags">
+            {open && <span className={`mc-tag ${open.open ? 'is-open' : ''}`}>{statusText(open)}</span>}
+            {kitchen && <span className={`mc-tag ${kitchen.open ? 'is-open' : ''}`}>🍽 {statusText(kitchen, { kitchen: true })}</span>}
           </div>
-        </div>
+        )}
 
-        <h3 className="sheet-title">{venue.name}</h3>
-        <p className="venue-sheet-addr">📍 {venue.address}</p>
+        {upcoming.length === 0 ? (
+          <p className="mc-empty">No upcoming events listed yet.</p>
+        ) : (
+          <ul className="mc-list">
+            {upcoming.slice(0, SHOWN).map(event => {
+              const cat = getCategory(event.category)
+              const d = new Date(`${event.dateKey}T00:00:00`)
+              return (
+                <li key={event.id}>
+                  <button className="mc-row" onClick={() => navigate(`/event/${event.id}`)}>
+                    <span className="mc-date">
+                      <small>{d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}</small>
+                      {d.getDate()}
+                    </span>
+                    <span className="mc-dot" style={{ background: cat.color }} />
+                    <span className="mc-row-main">
+                      <span className="mc-row-name">{event.name}</span>
+                      <span className="mc-row-meta">{event.time} · {event.price === 0 ? 'Free' : `£${event.price}`}</span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        {upcoming.length > SHOWN && (
+          <p className="mc-more">+{upcoming.length - SHOWN} more coming up</p>
+        )}
 
-        <p className="venue-sheet-count">
-          {eventCount === 0
-            ? 'No upcoming events listed'
-            : `${eventCount} upcoming event${eventCount === 1 ? '' : 's'}`}
-        </p>
-
-        <div className="sheet-actions">
-          <button
-            className="sheet-detail-btn"
-            onClick={() => navigate(`/venue/${venue.id}`)}
-          >
-            View Venue
-          </button>
+        <div className="mc-actions">
+          <button className="mc-primary" onClick={() => navigate(`/venue/${venue.id}`)}>View venue</button>
+          <VenueSaveButton venueId={venue.id} className="mc-square" />
         </div>
       </div>
     </div>

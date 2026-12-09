@@ -118,7 +118,17 @@
   Android they come from Capacitor's `--safe-area-inset-*`, which older WebViews
   need. Pages without `<Header>` must pad their own top by `--safe-top`.
 - Venue public profile fields: `cover_image_url`, `about` (≤500), `instagram` (bare
-  handle), `opening_hours` (free text ≤200).
+  handle), and the week's times (migration 022): `hours` and `kitchen_hours`, jsonb
+  `{ mon: {open:'12:00', close:'23:00'} | null, … }` (null = closed; the column
+  null = not set; close ≤ open runs past midnight). Logic in
+  `src/data/openingHours.js` (London time), edited with `HoursEditor`, shown by
+  `OpeningHours` and as "Open until…" on the map card. The old free-text
+  `opening_hours` is only a fallback until a venue sets the week.
+- **Map cards** (tap a pin): `MapEventSheet`, `MapVenueEventsSheet`,
+  `MapVenueSheet`, sharing `MapCardHero` + `map-card.css` — the photo (event's,
+  else the venue's cover, else a banner in the category colour with its icon),
+  area from the postcode (`src/lib/area.js`), date · time · price, tags. Event
+  queries join the venue's cover and times for this.
 - **Auth emails** go through **Resend** (custom SMTP in Supabase → `smtp.resend.com`,
   sender `WhatsOn? <no-reply@whatsonapp.uk>`), with branded templates for Confirm
   signup, Reset password and Change email (`docs/email-setup.md`). Supabase's own

@@ -1,0 +1,137 @@
+.he {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Matches the other field labels in .add-event-form */
+.he-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.he-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.he-add {
+  align-self: flex-start;
+  background: var(--card);
+  color: var(--text);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.he-grid {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.he-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  min-height: 48px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border);
+}
+
+.he-row:first-child {
+  border-top: none;
+}
+
+.he-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  /* Override the column layout of form labels in .add-event-form */
+  flex-direction: row !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  margin: 0 !important;
+  min-width: 64px;
+}
+
+.he-day input {
+  width: 20px !important;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.he-row.is-closed .he-day {
+  color: var(--text-muted);
+}
+
+.he-times {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Wide enough for "12:00 PM" where the phone uses 12-hour time */
+.he-times input {
+  flex: 1;
+  min-width: 0;
+  max-width: 132px;
+  width: auto !important;
+  padding: 8px 4px !important;
+  font-size: 14px !important;
+  text-align: center;
+}
+
+.he-times input::-webkit-calendar-picker-indicator {
+  margin-left: 2px;
+}
+
+.he-dash {
+  color: var(--text-muted);
+}
+
+.he-closed {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.he-tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.he-tool {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.he-remove {
+  color: var(--danger);
+}

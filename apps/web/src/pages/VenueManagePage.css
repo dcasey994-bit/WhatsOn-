@@ -559,3 +559,10 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Opening and kitchen times in the venue's details card. Empty when the
+   venue has set neither (OpeningHours renders nothing). */
+.vm-hours:has(.oh) {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}

@@ -1,0 +1,323 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The cards that open over the map (event, several events at a venue,
+   venue). The sheet shell itself is .map-sheet in map-sheet.css.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.map-sheet.mc {
+  padding-bottom: 0;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  /* Above Leaflet's own controls and credit line (z-index 800–1000) */
+  z-index: 1100;
+  /* Never more than the map it sits over; scrolls inside if it must */
+  max-height: calc(100% - 8px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mc-hero {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mc-hero.is-banner {
+  aspect-ratio: 16 / 6;
+}
+
+/* Short phones: a flatter picture, so the buttons stay on screen */
+@media (max-height: 760px) {
+  .mc-hero { aspect-ratio: 5 / 2; }
+  .mc-hero.is-banner { aspect-ratio: 4 / 1; }
+  .mc-hero-icon { font-size: 40px; }
+  .mc-body { padding-top: 12px; }
+}
+
+.mc-grab {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.mc-hero.has-image .mc-grab {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.mc-hero-icon {
+  font-size: 54px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
+}
+
+.mc-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f0f14;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+
+.mc-badge {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.mc-body {
+  padding: 14px 18px 18px;
+}
+
+.mc-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.mc-venue {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mc-venue-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-chev {
+  color: var(--text-muted);
+}
+
+.mc-area {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.mc-when {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-sep {
+  color: var(--text-dim);
+}
+
+.mc-free {
+  color: var(--cat-music);
+}
+
+.mc-tags {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mc-tag {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--surface-tint-2);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mc-tag.is-offer {
+  background: rgba(255, 171, 0, 0.14);
+  border-color: rgba(255, 171, 0, 0.35);
+}
+
+.mc-tag.is-open {
+  color: var(--cat-music);
+}
+
+.mc-actions {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.mc-primary {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mc-square {
+  width: 50px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mc-square.saved {
+  color: #ff4081;
+  border-color: rgba(255, 64, 129, 0.4);
+  background: rgba(255, 64, 129, 0.1);
+}
+
+/* The venue's own heart reuses VenueSaveButton; size it like the others. */
+.mc-actions .venue-save-btn {
+  width: 50px;
+  height: auto;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+}
+
+/* A short list of events (venue card, several events at one pin) */
+.mc-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.mc-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mc-date {
+  width: 46px;
+  flex-shrink: 0;
+  text-align: center;
+  border-radius: 10px;
+  background: var(--surface-tint-2);
+  border: 1px solid var(--border);
+  padding: 4px 0;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.mc-date small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+
+.mc-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mc-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mc-row-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-row-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.mc-more {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.mc-empty {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}

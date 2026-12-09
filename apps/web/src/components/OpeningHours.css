@@ -1,0 +1,71 @@
+.oh {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.oh-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.oh-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+}
+
+.oh-status {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.oh-status.is-open {
+  color: var(--cat-music);
+}
+
+.oh-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.oh-week {
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.oh-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.oh-row dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.oh-row dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.oh-row dd.is-closed {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.oh-compact .oh-row {
+  font-size: 13px;
+}

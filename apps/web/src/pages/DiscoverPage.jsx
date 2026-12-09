@@ -485,7 +485,7 @@ export default function DiscoverPage() {
         )}
 
         {mapMode === 'events' && (
-          <MapEventSheet event={selected} onClose={() => setSelected(null)} />
+          <MapEventSheet event={selected} coords={coords} onClose={() => setSelected(null)} />
         )}
 
         {mapMode === 'events' && (
@@ -498,9 +498,10 @@ export default function DiscoverPage() {
         {mapMode === 'venues' && (
           <MapVenueSheet
             venue={selectedVenue}
-            eventCount={selectedVenue
-              ? events.filter(e => e.venueId === selectedVenue.id).length
-              : 0}
+            events={selectedVenue
+              ? events.filter(e => e.venueId === selectedVenue.id)
+              : []}
+            coords={coords}
             onClose={() => setSelectedVenue(null)}
           />
         )}

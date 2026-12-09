@@ -24,6 +24,9 @@ import PhotoField from '../components/PhotoField.jsx'
 import { loadDraft, saveDraft, clearDraft, hasContent } from '../lib/drafts.js'
 import './VenuePage.css'
 import './VenueManagePage.css'
+import HoursEditor from '../components/HoursEditor.jsx'
+import OpeningHours from '../components/OpeningHours.jsx'
+import { cleanWeek, hasHours } from '../data/openingHours.js'
 
 const BLANK_EVENT = {
   name: '', category: 'music', date: '', time: '', end_time: '',
@@ -301,6 +304,8 @@ export default function VenueManagePage() {
       about: venue.about ?? '',
       instagram: venue.instagram ? `@${venue.instagram}` : '',
       opening_hours: venue.opening_hours ?? '',
+      hours: venue.hours ?? null,
+      kitchen_hours: venue.kitchen_hours ?? null,
       cover_image_url: venue.cover_image_url ?? '',
     })
     setGeocoded({ lat: venue.lat, lng: venue.lng, display: venue.address })
@@ -336,7 +341,10 @@ export default function VenueManagePage() {
         type: venueForm.type,
         about: venueForm.about.trim() || null,
         instagram,
-        opening_hours: venueForm.opening_hours.trim() || null,
+        hours: cleanWeek(venueForm.hours),
+        kitchen_hours: cleanWeek(venueForm.kitchen_hours),
+        // Superseded once the week is set; kept only as a fallback before that.
+        opening_hours: hasHours(cleanWeek(venueForm.hours)) ? null : (venueForm.opening_hours.trim() || null),
         cover_image_url: venueForm.cover_image_url || null,
       })
       setVenue(v => ({ ...v, ...updated }))
@@ -637,11 +645,27 @@ export default function VenueManagePage() {
                 Instagram
                 <input value={venueForm.instagram} onChange={setVF('instagram')} placeholder="@yourvenue" autoCapitalize="none" autoCorrect="off" />
               </label>
-              <label>
-                Opening hours
-                <input value={venueForm.opening_hours} onChange={setVF('opening_hours')} maxLength={200} placeholder="e.g. Mon–Sun 12–11pm" />
-              </label>
             </div>
+            <HoursEditor
+              label="Opening times"
+              hint="Your usual week. Customers see whether you're open now."
+              value={venueForm.hours}
+              onChange={hours => setVenueForm(f => ({ ...f, hours }))}
+              addLabel="Add opening times"
+              removeLabel="Remove opening times"
+            />
+            {!venueForm.hours && venueForm.opening_hours && (
+              <p className="form-note">Showing your old hours for now: “{venueForm.opening_hours}”. Add opening times to replace them.</p>
+            )}
+            <HoursEditor
+              label="Kitchen times"
+              hint="When you serve food. Leave off if you don't."
+              value={venueForm.kitchen_hours}
+              onChange={kitchen_hours => setVenueForm(f => ({ ...f, kitchen_hours }))}
+              addLabel="Add kitchen times"
+              removeLabel="Remove kitchen times"
+              defaults={['12:00', '21:00']}
+            />
             <button type="submit" className="post-btn" disabled={savingVenue || !geocoded || uploadingCover}>
               {savingVenue ? 'Saving…' : 'Save changes'}
             </button>
@@ -749,12 +773,9 @@ export default function VenueManagePage() {
             </a>
           </div>
         )}
-        {venue.opening_hours && (
-          <div className="vm-detail-row">
-            <span className="vm-detail-label">Hours</span>
-            <span className="vm-detail-value">{venue.opening_hours}</span>
-          </div>
-        )}
+        <div className="vm-hours">
+          <OpeningHours venue={venue} compact />
+        </div>
         {venue.about && <p className="vm-about">{venue.about}</p>}
         {venue.cover_image_url && (
           <div className="vm-cover" style={{ backgroundImage: `url(${venue.cover_image_url})` }} role="img" aria-label="Cover photo" />

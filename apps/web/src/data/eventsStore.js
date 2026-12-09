@@ -77,6 +77,10 @@ export function dbEventToLocal(row) {
     ticket_url: row.ticket_url || null,
     artist_bio: '',
     image: row.image_url || null,
+    // The venue's photo and times, for the map card when the event has none.
+    venueCover: row.venues?.cover_image_url || null,
+    venueHours: row.venues?.hours || null,
+    kitchenHours: row.venues?.kitchen_hours || null,
     specialOffer: row.special_offer || null,
     fromDB: true,
   }
@@ -98,7 +102,7 @@ export async function fetchUpcomingEvents() {
   const today = new Date().toISOString().split('T')[0]
   const { data, error } = await supabase
     .from('events')
-    .select('*, venues(name, address, lat, lng)')
+    .select('*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours)')
     .gte('date', today)
     .order('date', { ascending: true })
     .order('time', { ascending: true })
@@ -111,7 +115,7 @@ export async function fetchUpcomingEvents() {
 export async function fetchEventById(eventId) {
   const { data } = await supabase
     .from('events')
-    .select('*, venues(name, address, lat, lng)')
+    .select('*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours)')
     .eq('id', eventId)
     .maybeSingle()
   return data ? dbEventToLocal(data) : null
@@ -131,7 +135,7 @@ export async function fetchEventsByIds(ids) {
   if (!usable.length) return []
   const { data, error } = await supabase
     .from('events')
-    .select('*, venues(name, address, lat, lng)')
+    .select('*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours)')
     .in('id', usable)
     .order('date', { ascending: true })
     .order('time', { ascending: true })
@@ -147,7 +151,7 @@ export async function fetchMyVenueEvents(period) {
   const today = new Date().toISOString().split('T')[0]
   let q = supabase
     .from('events')
-    .select('*, venues(name, address, lat, lng)')
+    .select('*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours)')
     .in('venue_id', ids)
   if (period === 'past') {
     q = q.lt('date', today).order('date', { ascending: false }).order('time', { ascending: false })
@@ -187,7 +191,7 @@ export async function fetchPublicVenueEvents(venueId) {
   const today = new Date().toISOString().split('T')[0]
   const { data, error } = await supabase
     .from('events')
-    .select('*, venues(name, address, lat, lng)')
+    .select('*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours)')
     .eq('venue_id', venueId)
     .gte('date', today)
     .order('date', { ascending: true })
