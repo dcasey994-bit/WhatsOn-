@@ -7,6 +7,7 @@ import EventCard from '../components/EventCard.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import ReportHide from '../components/ReportHide.jsx'
 import OpeningHours from '../components/OpeningHours.jsx'
+import TagChips from '../components/TagChips.jsx'
 import { hasHours } from '../data/openingHours.js'
 import './detail-shared.css'
 import './VenueProfilePage.css'
@@ -95,6 +96,12 @@ export default function VenueProfilePage() {
           <section className="detail-section">
             <h2>About</h2>
             <p className="vp-about">{venue.about}</p>
+          </section>
+        )}
+        {venue.features?.length > 0 && (
+          <section className="detail-section">
+            <h2>Features</h2>
+            <TagChips features={venue.features} featureView="venues" readOnly={pathname.startsWith('/manage/preview')} />
           </section>
         )}
         <section className="detail-section">

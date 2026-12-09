@@ -10,6 +10,7 @@ import { areaFromAddress } from '../lib/area.js'
 import { shareLink } from '../lib/share.js'
 import MapCardHero from './MapCardHero.jsx'
 import { CATEGORY_ICON } from '../data/mapIcons.js'
+import { tagInfo, featureInfo } from '../data/tags.js'
 import './map-sheet.css'
 import './map-card.css'
 
@@ -102,6 +103,10 @@ export default function MapEventSheet({ event, coords, onClose }) {
           {event.specialOffer && <span className="mc-tag is-offer">🎉 {event.specialOffer}</span>}
           <span className="mc-tag">{event.ticket_url ? '🎟 Tickets' : 'Walk-in'}</span>
           {food && <span className="mc-tag">🍽 {food}</span>}
+          {/* What kind of event first, then the venue's — a few, not all. */}
+          {[...(event.tags || []).map(tagInfo), ...(event.features || []).map(featureInfo)]
+            .filter(Boolean).slice(0, 3)
+            .map(t => <span key={t.key} className="mc-tag">{t.icon} {t.label}</span>)}
         </div>
 
         <div className="mc-actions">

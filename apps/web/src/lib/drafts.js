@@ -38,5 +38,9 @@ export function clearDraft(key) {
 
 // True when a form differs from its blank state in any field a person typed.
 export function hasContent(form, blank) {
-  return Object.keys(form).some(k => (form[k] ?? '') !== (blank[k] ?? ''))
+  // Lists (an event's tags) compare by content, not identity.
+  const same = (x, y) => (typeof x === 'object' || typeof y === 'object')
+    ? JSON.stringify(x) === JSON.stringify(y)
+    : x === y
+  return Object.keys(form).some(k => !same(form[k] ?? '', blank[k] ?? ''))
 }

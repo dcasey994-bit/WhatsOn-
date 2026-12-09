@@ -154,6 +154,24 @@
   set by a trigger, 10 an hour) and emails hello@ via Resend, Reply-To the
   sender. Staff read it in /admin → Feedback (`staff_feedback()` RPC).
 
+## Tags, features and Advanced search
+- Migration 023. A fixed list we choose (`src/data/tags.js`, matched by
+  `known_venue_features()` / `known_event_tags()` in the database — add a new
+  one in both). `venues.features` (beer garden, step-free…); `events.tags`
+  (covers band, drag…, max 5, offered by category); `events.features` is null
+  = same as the venue (follows later changes), or a list set for that event.
+  Venues tick them on Edit venue and the event form (`TagPicker`).
+- Shown as chips on event and venue pages (`TagChips` — tapping one opens
+  Browse filtered to it) and on the map cards. The search box matches them
+  and their everyday words (`words` in tags.js), every word typed must match.
+- **Advanced search** (`AdvancedSearch.jsx`, `data/advancedSearch.js`): the ⚙
+  Advanced button — beside the search box on Browse, first in the filter row on
+  Discover. Filters are held in memory (kept while the app is open, reset next
+  open), shared by both pages, applied on the phone to the loaded events.
+  Within a section choices are OR, sections AND, venue features AND. When it
+  sets dates the day strip steps aside; tapping a day hands them back.
+  No quick-filter chips (owner's choice). Demo venues/events are tagged for App Review.
+
 ## Report and hide (the stores' user-generated-content rules)
 - Migration 021. Every event and venue page ends with **Report** and **Hide
   this venue** (`ReportHide.jsx`; not on the venue's own preview, nor for its

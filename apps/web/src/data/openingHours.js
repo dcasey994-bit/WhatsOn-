@@ -111,3 +111,28 @@ export function statusText(status, { kitchen = false } = {}) {
 export function todayKeyLondon(now = new Date()) {
   return londonNow(now).day
 }
+
+// The day key ('mon'…) of a YYYY-MM-DD date.
+export function dayKeyOf(dateKey) {
+  return DAYS[(new Date(`${dateKey}T00:00:00`).getDay() + 6) % 7]
+}
+
+// Open at this time ('19:30') on this day? Counts the previous night's
+// opening if it runs past midnight. null when the venue has set no times.
+export function openAt(week, day, time) {
+  if (!hasHours(week) || !time) return null
+  const m = toMins(time)
+  const y = week[prevDay(day)]
+  if (y && toMins(y.close) <= toMins(y.open) && m < toMins(y.close)) return true
+  const t = week[day]
+  if (!t) return false
+  const o = toMins(t.open), c = toMins(t.close)
+  return m >= o && (c <= o || m < c)
+}
+
+// Open after 23:00 on this day (or, with no day, on any day).
+export function opensLate(week, day) {
+  if (!hasHours(week)) return false
+  const late = v => v && (toMins(v.close) <= toMins(v.open) || toMins(v.close) > 23 * 60)
+  return day ? Boolean(late(week[day])) : DAYS.some(d => late(week[d]))
+}

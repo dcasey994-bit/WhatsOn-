@@ -10,6 +10,7 @@ import { useUserLocation, distanceKm, formatDistance } from '../data/location.js
 import { ensureSignedIn } from '../data/authGate.js'
 import { shareLink } from '../lib/share.js'
 import ReportHide from '../components/ReportHide.jsx'
+import TagChips from '../components/TagChips.jsx'
 import './detail-shared.css'
 import './EventDetailPage.css'
 
@@ -163,6 +164,13 @@ export default function EventDetailPage() {
             </div>
           )}
         </div>
+
+        {/* What kind of event, and what the venue has */}
+        {(event.tags?.length > 0 || event.features?.length > 0) && (
+          <section className="detail-section">
+            <TagChips tags={event.tags} features={event.features} readOnly={isPreview} />
+          </section>
+        )}
 
         {/* Tickets */}
         {event.ticketsLeft !== null ? (

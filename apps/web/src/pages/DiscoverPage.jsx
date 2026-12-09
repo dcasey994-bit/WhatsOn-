@@ -11,7 +11,7 @@ import { CATEGORIES, getCategory } from '../data/events.js'
 import { useEvents, useEventsError, useEventsLoading, useReloadEvents } from '../data/EventsContext.jsx'
 import { fetchAllVenues } from '../data/eventsStore.js'
 import { useUserLocation } from '../data/location.js'
-import { matchesDay, todayKey } from '../data/dateFilter.js'
+import { todayKey } from '../data/dateFilter.js'
 import { getVenueTypeColor, resolveVenueType, VENUE_TYPES, VENUE_TYPE_COLORS } from '../data/venueTypes.js'
 import { getResolvedTheme, subscribeTheme } from '../data/themeStore.js'
 import { useView, useSwitchView } from '../data/appMode.js'
@@ -30,6 +30,9 @@ import MapVenueEventsSheet from '../components/MapVenueEventsSheet.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import './DiscoverPage.css'
 import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
+import { useAdvanced, matchEvent, matchVenue, ownsDates, activeCount, updateAdvanced, resetAdvanced } from '../data/advancedSearch.js'
+import { areaFromAddress } from '../lib/area.js'
+import AdvancedSearch, { AdvancedButton, AdvancedSummary } from '../components/AdvancedSearch.jsx'
 
 const BALHAM = [51.4435, -0.1527]
 
@@ -222,6 +225,9 @@ export default function DiscoverPage() {
   const theme = useResolvedTheme()
   const isDesktop = useIsDesktop()
   const userPinIcon = useMemo(() => makeUserPinIcon(theme), [theme])
+  const adv = useAdvanced()
+  const [advOpen, setAdvOpen] = useState(false)
+  const filtering = activeCount(adv, mapMode) > 0
 
   const loadVenues = useCallback(() => {
     fetchAllVenues()
@@ -236,14 +242,13 @@ export default function DiscoverPage() {
     [coords?.lat, coords?.lng]  // eslint-disable-line react-hooks/exhaustive-deps
   )
 
-  // Events on the selected day, matching the chosen category
-  const filtered = useMemo(
-    () => events.filter(e =>
-      (category === 'all' || e.category === category) &&
-      matchesDay(e, day)
-    ),
-    [events, category, day]
-  )
+  // Events on the selected day (or Advanced search's dates), matching the
+  // chosen category and anything set in Advanced search.
+  const eventsFor = useCallback(s => events.filter(e =>
+    (category === 'all' || e.category === category) &&
+    matchEvent(e, s, { coords, day })
+  ), [events, category, day, coords])
+  const filtered = useMemo(() => eventsFor(adv), [eventsFor, adv])
 
   // Collapse to one entry per venue. Where a venue has several events on the
   // day, the pin shows a count and opens a list rather than picking one.
@@ -270,12 +275,32 @@ export default function DiscoverPage() {
   // after filtering, so it never names a colour with nothing to point at.
   const venueTypesPresent = useMemo(() => typesIn(venues), [venues])
 
-  const filteredVenues = useMemo(
-    () => venueType === 'all'
-      ? venues
-      : venues.filter(v => resolveVenueType(v.type) === venueType),
-    [venues, venueType]
+  const venuesFor = useCallback(s => venues
+    .filter(v => venueType === 'all' || resolveVenueType(v.type) === venueType)
+    .filter(v => matchVenue(v, s, { coords })),
+    [venues, venueType, coords]
   )
+  const filteredVenues = useMemo(() => venuesFor(adv), [venuesFor, adv])
+
+  // For Advanced search: the areas and venue types there is something in.
+  const areas = useMemo(() => {
+    const list = mapMode === 'venues' ? venues.map(v => v.address) : events.map(e => e.address)
+    return [...new Set(list.map(areaFromAddress).filter(Boolean))].sort()
+  }, [mapMode, venues, events])
+  const typesForAdvanced = useMemo(() => {
+    const list = mapMode === 'venues' ? venues.map(v => v.type) : events.map(e => e.venueType)
+    const present = new Set(list.filter(Boolean).map(resolveVenueType))
+    return VENUE_TYPES.filter(t => present.has(t))
+  }, [mapMode, venues, events])
+
+  // The map's pins rebuild when any filter changes (see the cluster key).
+  const advKey = useMemo(() => JSON.stringify(adv), [adv])
+
+  function closeSheets() {
+    setSelected(null)
+    setSelectedGroup(null)
+    setSelectedVenue(null)
+  }
 
   const venueTypesShown = useMemo(() => typesIn(filteredVenues), [filteredVenues])
 
@@ -338,10 +363,18 @@ export default function DiscoverPage() {
       {mapMode === 'events' && (
         <>
           <DayStrip
-            active={day}
-            onChange={d => { setDay(d); setSelected(null); setSelectedGroup(null) }}
+            active={ownsDates(adv) ? null : day}
+            onChange={d => {
+              // Tapping a day hands the dates back to the day picker.
+              if (ownsDates(adv)) updateAdvanced({ dates: null, from: '', to: '', weekdays: [] })
+              setDay(d); setSelected(null); setSelectedGroup(null)
+            }}
           />
-          <CategoryFilter active={category} onChange={handleCategoryChange} />
+          <CategoryFilter
+            active={category}
+            onChange={handleCategoryChange}
+            leading={<AdvancedButton state={adv} mode="events" onClick={() => setAdvOpen(true)} />}
+          />
         </>
       )}
 
@@ -350,8 +383,11 @@ export default function DiscoverPage() {
           types={venueTypesPresent}
           active={venueType}
           onChange={t => { setVenueType(t); setSelectedVenue(null) }}
+          leading={<AdvancedButton state={adv} mode="venues" onClick={() => setAdvOpen(true)} />}
         />
       )}
+
+      <AdvancedSummary state={adv} mode={mapMode} />
 
       {mapMode === 'events' && eventsError && (
         <ErrorBanner message="Couldn't load events. Check your connection." onRetry={reloadEvents} />
@@ -363,6 +399,7 @@ export default function DiscoverPage() {
       {isDesktop && mapMode === 'events' && (
         <DiscoverEventList
           events={filtered}
+          showDate={ownsDates(adv)}
           loading={eventsLoading}
           selectedId={selected?.id}
           onPick={pickEvent}
@@ -403,7 +440,7 @@ export default function DiscoverPage() {
               it does not reliably reconcile children in place. */}
           {mapMode === 'events' && (
             <MarkerClusterGroup
-              key={`events-${day}-${category}-${theme}`}
+              key={`events-${day}-${category}-${theme}-${advKey}`}
               {...CLUSTER_PROPS}
               iconCreateFunction={clusterIconFn(CATEGORY_ORDER)}
             >
@@ -443,7 +480,7 @@ export default function DiscoverPage() {
           {/* Venues mode — pins open a summary sheet, not the page directly */}
           {mapMode === 'venues' && (
             <MarkerClusterGroup
-              key={`venues-${venueType}-${theme}`}
+              key={`venues-${venueType}-${theme}-${advKey}`}
               {...CLUSTER_PROPS}
               iconCreateFunction={clusterIconFn(VENUE_TYPE_ORDER)}
             >
@@ -480,7 +517,19 @@ export default function DiscoverPage() {
 
         {mapMode === 'events' && !eventsLoading && !eventsError && filtered.length === 0 && (
           <div className="map-empty">
-            No events on this day
+            {filtering ? (
+              <>
+                Nothing matches these filters
+                <button className="map-empty-clear" onClick={resetAdvanced}>Clear filters</button>
+              </>
+            ) : 'No events on this day'}
+          </div>
+        )}
+
+        {mapMode === 'venues' && filtering && filteredVenues.length === 0 && venues.length > 0 && (
+          <div className="map-empty">
+            No venues match these filters
+            <button className="map-empty-clear" onClick={resetAdvanced}>Clear filters</button>
           </div>
         )}
 
@@ -529,13 +578,25 @@ export default function DiscoverPage() {
         )}
       </div>
       </div>
+
+      {advOpen && (
+        <AdvancedSearch
+          mode={mapMode}
+          onClose={() => { setAdvOpen(false); closeSheets() }}
+          countFor={s => (mapMode === 'venues' ? venuesFor(s) : eventsFor(s)).length}
+          areas={areas}
+          venueTypes={typesForAdvanced}
+          locationOn={Boolean(coords)}
+          onRequestLocation={requestLocation}
+        />
+      )}
     </div>
   )
 }
 
 // ── Desktop: the list beside the map ────────────────────────────────────────
 
-function DiscoverEventList({ events, loading, selectedId, onPick }) {
+function DiscoverEventList({ events, showDate, loading, selectedId, onPick }) {
   const sorted = useMemo(
     () => [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
     [events]
@@ -544,7 +605,7 @@ function DiscoverEventList({ events, loading, selectedId, onPick }) {
   return (
     <div className="discover-side-list">
       <p className="discover-side-count">
-        {sorted.length === 0 ? 'No events on this day' : `${sorted.length} event${sorted.length === 1 ? '' : 's'}`}
+        {sorted.length === 0 ? (showDate ? 'Nothing matches these filters' : 'No events on this day') : `${sorted.length} event${sorted.length === 1 ? '' : 's'}`}
       </p>
       {sorted.map(event => {
         const cat = getCategory(event.category)
@@ -557,7 +618,7 @@ function DiscoverEventList({ events, loading, selectedId, onPick }) {
             <span className="discover-side-dot" style={{ background: cat.color }} />
             <span className="discover-side-text">
               <span className="discover-side-name">{event.name}</span>
-              <span className="discover-side-meta">{event.venue} · {formatTimeRange(event.time, event.endTime)}</span>
+              <span className="discover-side-meta">{event.venue} · {showDate && event.date ? `${event.date} · ` : ''}{formatTimeRange(event.time, event.endTime)}</span>
             </span>
             <span className="discover-side-price">{event.price > 0 ? `£${event.price}` : 'Free'}</span>
           </button>

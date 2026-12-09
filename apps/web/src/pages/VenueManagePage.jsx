@@ -27,11 +27,15 @@ import './VenueManagePage.css'
 import HoursEditor from '../components/HoursEditor.jsx'
 import OpeningHours from '../components/OpeningHours.jsx'
 import { cleanWeek, hasHours } from '../data/openingHours.js'
+import TagPicker from '../components/TagPicker.jsx'
+import { VENUE_FEATURES, FEATURE_GROUPS, MAX_EVENT_TAGS, tagsForCategory, cleanTags, cleanFeatures } from '../data/tags.js'
 
 const BLANK_EVENT = {
   name: '', category: 'music', date: '', time: '', end_time: '',
   price: '', capacity: '', ticket_url: '', description: '', image_url: '',
   special_offer: '',
+  tags: [],
+  features: null,   // null = same as the venue
 }
 
 export default function VenueManagePage() {
@@ -170,6 +174,8 @@ export default function VenueManagePage() {
       description: form.description,
       image_url: form.image_url || null,
       special_offer: form.special_offer?.trim() || null,
+      tags: cleanTags(form.tags, form.category),
+      features: form.features === null ? null : cleanFeatures(form.features),
     }
     const dates = editingId ? [form.date] : repeatDates(repeat, form.date, repeatUntil)
     try {
@@ -264,6 +270,8 @@ export default function VenueManagePage() {
       description: ev.description ?? '',
       image_url: ev.image_url ?? '',
       special_offer: ev.special_offer ?? '',
+      tags: ev.tags ?? [],
+      features: ev.features ?? null,
     })
     setEditingId(ev.id)
     resetEventExtras()
@@ -307,6 +315,7 @@ export default function VenueManagePage() {
       hours: venue.hours ?? null,
       kitchen_hours: venue.kitchen_hours ?? null,
       cover_image_url: venue.cover_image_url ?? '',
+      features: venue.features ?? [],
     })
     setGeocoded({ lat: venue.lat, lng: venue.lng, display: venue.address })
     setVenueError(null)
@@ -346,6 +355,7 @@ export default function VenueManagePage() {
         // Superseded once the week is set; kept only as a fallback before that.
         opening_hours: hasHours(cleanWeek(venueForm.hours)) ? null : (venueForm.opening_hours.trim() || null),
         cover_image_url: venueForm.cover_image_url || null,
+        features: cleanFeatures(venueForm.features),
       })
       setVenue(v => ({ ...v, ...updated }))
       setView('main')
@@ -465,6 +475,16 @@ export default function VenueManagePage() {
                 ))}
               </select>
             </label>
+            <div className="form-field">
+              <span className="form-label">Type of event <small>(optional, up to {MAX_EVENT_TAGS})</small></span>
+              <TagPicker
+                options={tagsForCategory(form.category)}
+                value={cleanTags(form.tags, form.category)}
+                onChange={tags => setForm(f => ({ ...f, tags }))}
+                max={MAX_EVENT_TAGS}
+              />
+              <p className="form-note">Helps people find you in Advanced search.</p>
+            </div>
             <div className="form-row">
               <label>
                 Date
@@ -560,6 +580,26 @@ export default function VenueManagePage() {
               Special offer (optional)
               <input value={form.special_offer} onChange={set('special_offer')} placeholder="e.g. 2-for-1 drinks before 9pm" />
             </label>
+            <div className="form-field">
+              <span className="form-label">Venue features at this event</span>
+              <TagPicker
+                options={VENUE_FEATURES}
+                value={form.features ?? venue.features ?? []}
+                onChange={features => setForm(f => ({ ...f, features }))}
+              />
+              <p className="form-note">
+                {form.features === null ? (
+                  <>Same as your venue. Change any for just this event (e.g. beer garden closed).</>
+                ) : (
+                  <>
+                    Set for this event only.
+                    <button type="button" className="tp-reset" onClick={() => setForm(f => ({ ...f, features: null }))}>
+                      Use my venue's features
+                    </button>
+                  </>
+                )}
+              </p>
+            </div>
             {editingId && laterInSeries(editingEvent).length > 0 && (
               <label className="check-row">
                 <input type="checkbox" checked={applyToSeries} onChange={e => setApplyToSeries(e.target.checked)} />
@@ -645,6 +685,20 @@ export default function VenueManagePage() {
                 Instagram
                 <input value={venueForm.instagram} onChange={setVF('instagram')} placeholder="@yourvenue" autoCapitalize="none" autoCorrect="off" />
               </label>
+            </div>
+            <div className="form-field">
+              <span className="form-label">Features</span>
+              <p className="form-note">Tick what you have. Customers can search for these, and they show on your events too.</p>
+              {FEATURE_GROUPS.map(g => (
+                <div key={g.key}>
+                  <p className="tp-group">{g.label}</p>
+                  <TagPicker
+                    options={VENUE_FEATURES.filter(f => f.group === g.key)}
+                    value={venueForm.features}
+                    onChange={features => setVenueForm(f => ({ ...f, features }))}
+                  />
+                </div>
+              ))}
             </div>
             <HoursEditor
               label="Opening times"

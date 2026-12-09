@@ -370,3 +370,19 @@
 
   .map-wrapper .sheet-drag-bar { display: none; }
 }
+
+/* "Nothing matches these filters" — the box ignores taps so the map stays
+   draggable under it; only its button takes them. */
+.map-empty-clear {
+  display: block;
+  margin: 8px auto 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: auto;
+  cursor: pointer;
+}

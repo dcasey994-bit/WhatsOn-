@@ -1,27 +1,47 @@
 // Free-text matching for the search bar. Kept out of the component file so it
 // can be imported without dragging a component along with it.
+//
+// Every word typed has to match something, so "quiz balham" finds quizzes in
+// Balham. Tags and features match by name and by the everyday words for them
+// ("dogs" finds Dog friendly) — see `words` in tags.js.
 import { resolveVenueType } from './venueTypes.js'
+import { getCategory } from './events.js'
+import { searchText } from './tags.js'
+import { areaFromAddress } from '../lib/area.js'
 
-// Match a venue against a free-text query (name, address, type). The type is
-// resolved first so searching "pub" still finds a venue whose stored type was
-// retired.
-export function matchesVenueQuery(venue, query) {
-  const q = query.trim().toLowerCase()
-  if (!q) return true
-  return (
-    venue.name?.toLowerCase().includes(q) ||
-    venue.address?.toLowerCase().includes(q) ||
-    resolveVenueType(venue.type)?.toLowerCase().includes(q)
-  )
+function words(query) {
+  return query.trim().toLowerCase().split(/\s+/).filter(Boolean)
 }
 
-// Match an event against a free-text query (name, venue, category label)
+function matchesAll(haystack, query) {
+  const ws = words(query)
+  if (!ws.length) return true
+  // The whole phrase first, so "open mic" or "beer garden" match as one.
+  const q = ws.join(' ')
+  if (haystack.includes(q)) return true
+  return ws.every(w => haystack.includes(w))
+}
+
+// Match a venue against a free-text query (name, address, area, type,
+// features). The type is resolved first so searching "pub" still finds a venue
+// whose stored type was retired.
+export function matchesVenueQuery(venue, query) {
+  if (!query.trim()) return true
+  const haystack = [
+    venue.name, venue.address, areaFromAddress(venue.address),
+    resolveVenueType(venue.type), searchText([], venue.features),
+  ].filter(Boolean).join(' ').toLowerCase()
+  return matchesAll(haystack, query)
+}
+
+// Match an event against a free-text query (name, venue, area, category,
+// tags, the venue's features)
 export function matchesQuery(event, query) {
-  const q = query.trim().toLowerCase()
-  if (!q) return true
-  return (
-    event.name?.toLowerCase().includes(q) ||
-    event.venue?.toLowerCase().includes(q) ||
-    event.category?.toLowerCase().includes(q)
-  )
+  if (!query.trim()) return true
+  const haystack = [
+    event.name, event.venue, areaFromAddress(event.address),
+    getCategory(event.category).label, event.category,
+    resolveVenueType(event.venueType), searchText(event.tags, event.features),
+  ].filter(Boolean).join(' ').toLowerCase()
+  return matchesAll(haystack, query)
 }

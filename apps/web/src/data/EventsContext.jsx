@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { isNative } from '../lib/platform.js'
-import { fetchUpcomingEvents, dbEventToLocal } from './eventsStore.js'
+import { fetchUpcomingEvents, dbEventToLocal, EVENT_SELECT } from './eventsStore.js'
 import { useHiddenVenueIds } from './hiddenVenuesStore.js'
 
 const EventsContext = createContext({ events: [], reload: () => {}, error: false, loading: true })
@@ -83,7 +83,7 @@ export function EventsProvider({ children }) {
     const syncRow = async id => {
       const { data } = await supabase
         .from('events')
-        .select('*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours)')
+        .select(EVENT_SELECT)
         .eq('id', id)
         // maybeSingle, not single: zero rows is a legitimate answer here — the
         // event may have been edited out of view rather than deleted.

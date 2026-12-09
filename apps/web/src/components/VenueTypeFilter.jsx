@@ -8,11 +8,15 @@ const ALL_BG = 'rgba(0,255,136,0.12)'
 // `types` is only the types the loaded venues actually use, not the full list.
 // Offering all seven would mean six dead chips while pubs are the only thing
 // being listed, each one emptying the map when tapped.
-export default function VenueTypeFilter({ types, active, onChange }) {
-  if (types.length < 2) return null   // nothing to choose between
+export default function VenueTypeFilter({ types, active, onChange, leading = null }) {
+  if (types.length < 2) {
+    // Nothing to choose between — but keep the row for the leading button.
+    return leading ? <div className="filter-bar">{leading}</div> : null
+  }
 
   return (
     <div className="filter-bar">
+      {leading}
       <button
         className={`filter-chip ${active === 'all' ? 'active' : ''}`}
         style={active === 'all' ? { background: ALL_BG, color: ALL_COLOR, borderColor: ALL_COLOR } : {}}

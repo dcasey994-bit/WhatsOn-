@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useEvents, useEventsError, useEventsLoading, useReloadEvents } from '../data/EventsContext.jsx'
 import { fetchAllVenues } from '../data/eventsStore.js'
-import { matchesDay, todayKey } from '../data/dateFilter.js'
+import { todayKey } from '../data/dateFilter.js'
 import { resolveVenueType, VENUE_TYPES } from '../data/venueTypes.js'
 import { useView, useSwitchView } from '../data/appMode.js'
 import Header from '../components/Header.jsx'
@@ -16,6 +16,10 @@ import { matchesQuery, matchesVenueQuery } from '../data/search.js'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import './BrowsePage.css'
 import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
+import { useAdvanced, matchEvent, matchVenue, ownsDates, activeCount, updateAdvanced, resetAdvanced } from '../data/advancedSearch.js'
+import { useUserLocation } from '../data/location.js'
+import { areaFromAddress } from '../lib/area.js'
+import AdvancedSearch, { AdvancedButton, AdvancedSummary } from '../components/AdvancedSearch.jsx'
 
 export default function BrowsePage() {
   const events = useEvents()
@@ -33,6 +37,9 @@ export default function BrowsePage() {
   const venues = useWithoutHidden(allVenues, 'id')
   const [venuesError, setVenuesError] = useState(false)
   const [venuesLoading, setVenuesLoading] = useState(true)
+  const adv = useAdvanced()
+  const [advOpen, setAdvOpen] = useState(false)
+  const { coords, request: requestLocation } = useUserLocation()
 
   // Only fetched once the venues view is opened — someone who only ever
   // browses events never pays for it.
@@ -45,11 +52,12 @@ export default function BrowsePage() {
 
   useEffect(() => { if (mode === 'venues') loadVenues() }, [mode, loadVenues])
 
-  const filtered = events.filter(e =>
+  const eventsFor = s => events.filter(e =>
     (category === 'all' || e.category === category) &&
-    matchesDay(e, day) &&
+    matchEvent(e, s, { coords, day }) &&
     matchesQuery(e, query)
   )
+  const filtered = eventsFor(adv)
   const sorted = [...filtered].sort((a, b) =>
     (a.startsAt || a.time).localeCompare(b.startsAt || b.time)
   )
@@ -61,12 +69,34 @@ export default function BrowsePage() {
     return VENUE_TYPES.filter(t => present.has(t))
   }, [venues])
 
-  const filteredVenues = useMemo(() => venues
+  const venuesFor = useCallback(s => venues
     .filter(v => venueType === 'all' || resolveVenueType(v.type) === venueType)
-    .filter(v => matchesVenueQuery(v, query))
-    .sort((a, b) => a.name.localeCompare(b.name)),
-    [venues, venueType, query]
+    .filter(v => matchVenue(v, s, { coords }))
+    .filter(v => matchesVenueQuery(v, query)),
+    [venues, venueType, query, coords]
   )
+  const filteredVenues = useMemo(
+    () => venuesFor(adv).sort((a, b) => a.name.localeCompare(b.name)),
+    [venuesFor, adv]
+  )
+
+  // For Advanced search: the areas there is something in.
+  const areas = useMemo(() => {
+    const list = mode === 'venues' ? venues.map(v => v.address) : events.map(e => e.address)
+    return [...new Set(list.map(areaFromAddress).filter(Boolean))].sort()
+  }, [mode, venues, events])
+  const typesForAdvanced = useMemo(() => {
+    const list = mode === 'venues' ? venues.map(v => v.type) : events.map(e => e.venueType)
+    const present = new Set(list.filter(Boolean).map(resolveVenueType))
+    return VENUE_TYPES.filter(t => present.has(t))
+  }, [mode, venues, events])
+  const filtering = activeCount(adv, mode) > 0
+
+  // Tapping a day hands the dates back to the day picker.
+  function pickDay(d) {
+    if (ownsDates(adv)) updateAdvanced({ dates: null, from: '', to: '', weekdays: [] })
+    setDay(d)
+  }
 
   // Upcoming events per venue, for the count on each card.
   const eventsPerVenue = useMemo(() => {
@@ -88,20 +118,24 @@ export default function BrowsePage() {
       </Header>
       <div className="page-column">
       <ViewToggle mode={mode} onChange={switchView} />
-      <SearchBar
-        value={query}
-        onChange={setQuery}
-        placeholder={showingVenues ? 'Search venues…' : 'Search events…'}
-      />
+      <div className="search-row">
+        <SearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder={showingVenues ? 'Search venues…' : 'Search events…'}
+        />
+        <AdvancedButton state={adv} mode={mode} onClick={() => setAdvOpen(true)} />
+      </div>
 
       {showingVenues ? (
         <VenueTypeFilter types={venueTypesPresent} active={venueType} onChange={setVenueType} />
       ) : (
         <>
-          <DayStrip active={day} onChange={setDay} />
+          <DayStrip active={ownsDates(adv) ? null : day} onChange={pickDay} />
           <CategoryFilter active={category} onChange={setCategory} />
         </>
       )}
+      <AdvancedSummary state={adv} mode={mode} />
 
       {!showingVenues && eventsError && (
         <ErrorBanner message="Couldn't load events. Check your connection." onRetry={reloadEvents} />
@@ -116,10 +150,11 @@ export default function BrowsePage() {
             <p className="browse-status">Loading venues…</p>
           ) : filteredVenues.length === 0 && !venuesError ? (
             <div className="browse-empty">
-              <p className="browse-empty-title">No venues found</p>
+              <p className="browse-empty-title">{filtering ? 'No venues match these filters' : 'No venues found'}</p>
               <p className="browse-empty-sub">
-                {query.trim() ? 'Try a different search.' : 'Nothing listed here yet.'}
+                {query.trim() ? 'Try a different search.' : filtering ? '' : 'Nothing listed here yet.'}
               </p>
+              {filtering && <button className="browse-clear" onClick={resetAdvanced}>Clear filters</button>}
             </div>
           ) : (
             filteredVenues.map(venue => (
@@ -130,20 +165,32 @@ export default function BrowsePage() {
           <p className="browse-status">Loading events…</p>
         ) : sorted.length === 0 && !eventsError ? (
           <div className="browse-empty">
-            <p className="browse-empty-title">Nothing on this day</p>
+            <p className="browse-empty-title">{filtering ? 'Nothing matches these filters' : 'Nothing on this day'}</p>
             <p className="browse-empty-sub">
               {query.trim()
                 ? 'Try a different search, or another day.'
-                : 'Try another day or category.'}
+                : filtering ? 'Try removing one or two.' : 'Try another day or category.'}
             </p>
+            {filtering && <button className="browse-clear" onClick={resetAdvanced}>Clear filters</button>}
           </div>
         ) : (
           sorted.map(event => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} showDate={ownsDates(adv)} />
           ))
         )}
       </div>
       </div>
+      {advOpen && (
+        <AdvancedSearch
+          mode={mode}
+          onClose={() => setAdvOpen(false)}
+          countFor={s => (showingVenues ? venuesFor(s) : eventsFor(s)).length}
+          areas={areas}
+          venueTypes={typesForAdvanced}
+          locationOn={Boolean(coords)}
+          onRequestLocation={requestLocation}
+        />
+      )}
     </div>
   )
 }

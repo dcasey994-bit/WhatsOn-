@@ -7,6 +7,7 @@ import { areaFromAddress } from '../lib/area.js'
 import VenueSaveButton from './VenueSaveButton.jsx'
 import MapCardHero from './MapCardHero.jsx'
 import { VENUE_ICON } from '../data/mapIcons.js'
+import { featureInfo } from '../data/tags.js'
 import './map-sheet.css'
 import './map-card.css'
 
@@ -25,6 +26,7 @@ export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
   const place = [area || street, distance && `${distance} away`].filter(Boolean).join(' · ')
   const open = statusNow(venue.hours)
   const kitchen = statusNow(venue.kitchen_hours)
+  const features = (venue.features || []).map(featureInfo).filter(Boolean).slice(0, 3)
   const upcoming = [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 
   return (
@@ -41,10 +43,11 @@ export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
         <h3 className="mc-title">{venue.name}</h3>
         {place && <p className="mc-area">{place}</p>}
 
-        {(open || kitchen) && (
+        {(open || kitchen || features.length > 0) && (
           <div className="mc-tags">
             {open && <span className={`mc-tag ${open.open ? 'is-open' : ''}`}>{statusText(open)}</span>}
             {kitchen && <span className={`mc-tag ${kitchen.open ? 'is-open' : ''}`}>🍽 {statusText(kitchen, { kitchen: true })}</span>}
+            {features.map(f => <span key={f.key} className="mc-tag">{f.icon} {f.label}</span>)}
           </div>
         )}
 
