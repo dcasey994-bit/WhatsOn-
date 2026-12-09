@@ -11,7 +11,7 @@ Information, never in this file (the repo is public).
 Hello, and thank you for reviewing WhatsOn?. Answers to each point:
 
 1. SCREEN RECORDING
-Attached, recorded on an iPhone running the latest iOS. It starts at app launch and shows: browsing the map and events without an account; signing in; saving an event and marking it as Going; reporting an event and hiding a venue; the venue side (adding a venue and posting an event); and deleting an account from Account settings.
+Attached, recorded on an iPhone running the latest iOS. It starts with launching the app and shows, in order: browsing the map and events without an account; creating a new account with email, confirming it and signing in; saving an event and marking it as Going, then finding it under Saved; reporting an event; hiding (blocking) its venue, seeing its events disappear, and undoing that in Account settings; the venue side (switching to "My venue" and starting to add a venue); and deleting the account from Account settings. The app has no paid content or features.
 
 2. PURPOSE AND AUDIENCE
 WhatsOn? shows what's on tonight at pubs, bars and music venues in Clapham, Balham and Tooting in South London: live music, comedy, quiz nights and live sport, all on one map. It is for adults (18+) who live in or visit the area. The problem it solves: these events are scattered across chalkboards and dozens of separate venue social media accounts, so people miss what's on near them. Venues get a free, simple way to list their own events.
@@ -21,7 +21,7 @@ WhatsOn? shows what's on tonight at pubs, bars and music venues in Clapham, Balh
 - To save events, mark Going, or use the venue side, sign in with the demo account in Sign-In Information. It is a demo account, so it sees our sample venues and events.
 - Venue side: tap the initials (top right) → Mode → "My venue". From there you can add a venue and post events. New venues are checked by our team before they appear publicly; the demo account's venues skip that check so you can see the full flow.
 - Report and block: at the bottom of every event page and venue page there are "Report this event" (or "Report this venue") and "Hide this venue". A report goes straight to our team, who act on it within 24 hours. "Hide this venue" blocks that venue: its events no longer appear on the user's map or lists, and it can be undone in Account settings → Hidden venues. Both need the user to be signed in.
-- Account deletion: initials → Account settings → Delete account.
+- Account deletion: initials → Account settings → "Delete my account" at the bottom. It deletes the account and everything saved to it straight away.
 
 4. EXTERNAL SERVICES
 - Supabase: database, sign-in and photo storage
