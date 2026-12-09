@@ -314,6 +314,15 @@ export function trialLabel(venue) {
   return `${days}d`
 }
 
+// A venue still billed through Stripe (from before payments were switched
+// off, e.g. The Crown). Its billing card must stay reachable so the admin can
+// cancel: deleting the venue is refused while this is true, and the message
+// sends them to Manage subscription.
+export function hasLiveStripeSubscription(venue) {
+  const s = getSubscriptionState(venue)
+  return Boolean(venue?.stripe_subscription_id) && (s === 'active' || s === 'trialing')
+}
+
 // How close a trial has to be to expiring before it is worth flagging. With a
 // twelve-month trial, treating "not subscribed" as something needing attention
 // would light the warning for every venue for a year — and a light that is

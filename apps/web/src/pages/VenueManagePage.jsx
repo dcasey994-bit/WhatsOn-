@@ -6,7 +6,7 @@ import {
   fetchVenueById, fetchVenueEvents, fetchPastVenueEvents,
   createEvent, updateEvent, deleteEvent,
   fetchVenueMembers, addVenueMember, removeVenueMember, updateMemberRole,
-  updateVenue, normalizeWebsite, normalizeInstagram, deleteVenue, PAYMENTS_ENABLED,
+  updateVenue, normalizeWebsite, normalizeInstagram, deleteVenue, PAYMENTS_ENABLED, hasLiveStripeSubscription,
   createEventSeries, updateEventSeriesFrom, deleteEventSeriesFrom, fetchVenueEventStats,
 } from '../data/eventsStore.js'
 import { REPEAT_OPTIONS, describeRepeat, repeatDates, defaultUntil, maxUntil } from '../data/recurrence.js'
@@ -779,8 +779,9 @@ export default function VenueManagePage() {
       {/* WhatsOn?'s check before the venue goes on the map — whole team */}
       <VenueReviewCard venue={venue} onVenueChange={mergeVenue} />
 
-      {/* Billing — admin only, and only once payments are switched on */}
-      {isAdmin && PAYMENTS_ENABLED && (
+      {/* Billing — admin only, once payments are switched on, or while a
+          subscription from before is still live so it can be cancelled */}
+      {isAdmin && (PAYMENTS_ENABLED || hasLiveStripeSubscription(venue)) && (
         <VenueBillingCard
           venue={venue}
           onVenueChange={mergeVenue}
