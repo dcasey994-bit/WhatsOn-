@@ -125,6 +125,13 @@ export default function PhotoField({ label, hint, value, onChange, onBusyChange,
       </div>
       <input ref={inputRef} type="file" accept="image/*" onChange={handlePick} hidden />
       {hint && <span className="photo-field-hint">{hint}</span>}
+      {onShapeChange && (
+        <span className="photo-field-hint">
+          {value
+            ? `${shape === 'portrait' ? 'Portrait (poster)' : 'Landscape'}. To switch, tap Change photo and pick the other shape at the top of the crop screen.`
+            : 'Landscape or portrait (for posters): you choose at the top of the crop screen after picking a photo.'}
+        </span>
+      )}
 
       {pending && createPortal(
         <div className="photo-crop" role="dialog" aria-modal="true" aria-label="Crop photo">
