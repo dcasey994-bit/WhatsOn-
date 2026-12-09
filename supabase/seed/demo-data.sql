@@ -142,7 +142,8 @@ begin
     ('The Nightingale',     'Quiz Night',                 'quiz',   3, '20:00'::time,  2.00, 110, 'General knowledge quiz hosted by a professional quizzer, every Wednesday at 8pm.', null),
     ('The Railway',         'Comedy Bandits',             'comedy', 3, '19:30'::time,  0.00, 120, 'The midweek Comedy Bandits show — free entry, four acts and a compere.', 'Free entry'),
     ('Tooting Tavern',      'Weekly Quiz',                'quiz',   3, '20:00'::time,  2.00, 140, '£2 a head with £100 in bar tab prizes and a weekly cash prize on top.', '£100 bar tab for the winners'),
-    ('St John''s Tavern',   'Wing Wednesday',             'comedy', 3, '19:00'::time,  0.00, 140, 'Wings all night at St John''s Tavern, with the bar running late.', '£1 wings all night'),
+    -- Wing Wednesday (St John's Tavern) is a food deal, not an event: it lives in
+    -- venue_specials (migration 024), added to the live demo data on 9 Dec 2026.
     ('The Falcon',          'Wednesday Quiz',             'quiz',   3, '20:00'::time,  2.00, 200, 'General knowledge quiz at The Falcon, a Clapham Junction institution.', null),  -- ~time
     ('The Bread & Roses',   'Open Mic Night',             'music',  3, '20:00'::time,  0.00, 120, 'Weekly open mic at the union-owned Bread & Roses. Sign up at the bar.', null),  -- ~time
     -- ── Thursday ────────────────────────────────────────────────────────────
