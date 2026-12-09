@@ -27,7 +27,8 @@ export default function EventCard({ event, showDate = false }) {
   return (
     <div className="event-card" onClick={() => navigate(publicPath(pathname, `/event/${event.id}`))}>
       {event.image && (
-        <div className="card-image" style={{ backgroundImage: `url(${event.image})` }} />
+        // A poster's title is usually near its top, so show that part of it.
+        <div className={`card-image ${event.imageShape === 'portrait' ? 'is-portrait' : ''}`} style={{ backgroundImage: `url(${event.image})` }} />
       )}
 
       <div className="card-header">

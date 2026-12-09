@@ -20,7 +20,10 @@ export default function MapVenueEventsSheet({ group, onClose }) {
   return (
     <div className="map-sheet mc" role="dialog" aria-label={venue}>
       <MapCardHero
-        image={first.venueCover || events.find(e => e.image)?.image}
+        // A wide picture only: a poster would cover the map, and this card
+        // is a list to pick from.
+        image={(first.venueCoverShape !== 'portrait' && first.venueCover)
+          || events.find(e => e.image && e.imageShape !== 'portrait')?.image}
         color="#009955"
         icon="📍"
         badge={`${events.length} events`}

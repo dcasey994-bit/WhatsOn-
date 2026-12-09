@@ -321,3 +321,50 @@
   font-size: 14px;
   color: var(--text-muted);
 }
+
+/* Tap the photo to see it full screen; the ✕ and badge sit above */
+.mc-hero-tap {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.mc-hero .mc-close,
+.mc-hero .mc-badge { z-index: 1; }
+
+/* Portrait image: a slim bar on top, the poster beside the title */
+.mc-hero.is-slim {
+  aspect-ratio: auto;
+  height: 58px;
+}
+.mc-hero.is-slim .mc-badge { bottom: auto; top: 18px; }
+.mc-hero.is-slim .mc-close { top: 11px; }
+
+.mc-poster-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.mc-poster {
+  flex-shrink: 0;
+  width: 112px;
+  aspect-ratio: 4 / 5;
+  border: none;
+  padding: 0;
+  border-radius: 12px;
+  background-color: var(--card);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  cursor: zoom-in;
+}
+
+.mc-poster-text { flex: 1; min-width: 0; }
+.mc-poster-text .mc-title { margin-top: 0; }
+
+@media (max-height: 760px) {
+  .mc-poster { width: 92px; }
+}

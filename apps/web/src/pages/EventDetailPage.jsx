@@ -11,6 +11,7 @@ import { ensureSignedIn } from '../data/authGate.js'
 import { shareLink } from '../lib/share.js'
 import ReportHide from '../components/ReportHide.jsx'
 import TagChips from '../components/TagChips.jsx'
+import ImageViewer from '../components/ImageViewer.jsx'
 import { useVenueSpecials, duringFor, kindInfo, formatWhen } from '../data/specials.js'
 import './detail-shared.css'
 import './EventDetailPage.css'
@@ -26,6 +27,7 @@ export default function EventDetailPage() {
   const [saved, setSaved] = useState(() => isSaved(id))
   const [going, setGoing] = useState(() => isGoing(id))
   const [shared, setShared] = useState(false)
+  const [viewing, setViewing] = useState(false)   // the image, full screen
   const { coords } = useUserLocation()
 
   const event = contextEvent || fetched
@@ -103,19 +105,43 @@ export default function EventDetailPage() {
 
   return (
     <div className="detail-page detail-shell">
-      {/* Hero */}
-      <div
-        className={`detail-hero detail-hero-base ${event.image ? 'has-image on-image' : ''}`}
-        style={heroStyle}
-      >
-        <button className="back-btn" onClick={() => navigate(-1)}>← Back</button>
-        <div className="hero-content">
-          <span className="hero-badge" style={{ background: cat.bg, color: cat.color }}>
-            {cat.label}
-          </span>
-          <h1 className="hero-title">{event.name}</h1>
+      {/* Hero. A portrait image (a poster) is shown whole, with the title
+          under it rather than printed over the poster's own text. */}
+      {event.image && event.imageShape === 'portrait' ? (
+        <div className="detail-poster-hero detail-hero-base">
+          <button className="back-btn" onClick={() => navigate(-1)}>← Back</button>
+          <button
+            type="button"
+            className="detail-poster"
+            style={{ backgroundImage: `url(${event.image})` }}
+            onClick={() => setViewing(true)}
+            aria-label="View the full image"
+          />
+          <div className="hero-content">
+            <span className="hero-badge" style={{ background: cat.bg, color: cat.color }}>
+              {cat.label}
+            </span>
+            <h1 className="hero-title">{event.name}</h1>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div
+          className={`detail-hero detail-hero-base ${event.image ? 'has-image on-image' : ''}`}
+          style={heroStyle}
+        >
+          {event.image && (
+            <button type="button" className="hero-tap" onClick={() => setViewing(true)} aria-label="View the full image" />
+          )}
+          <button className="back-btn" onClick={() => navigate(-1)}>← Back</button>
+          <div className="hero-content">
+            <span className="hero-badge" style={{ background: cat.bg, color: cat.color }}>
+              {cat.label}
+            </span>
+            <h1 className="hero-title">{event.name}</h1>
+          </div>
+        </div>
+      )}
+      {viewing && event.image && <ImageViewer src={event.image} alt={event.name} onClose={() => setViewing(false)} />}
 
       {/* Body */}
       <div className="detail-body detail-body-base">

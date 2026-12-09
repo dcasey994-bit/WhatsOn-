@@ -205,8 +205,14 @@
   keyed by user; 30 days): venue registration, and a new event per venue. They
   are cleared when the venue is registered / the event posted, or by "Start
   again". Edits to existing events are not drafted.
-- **Every photo upload goes through `<PhotoField>`**: a 16:9 crop screen
-  (react-easy-crop), then `uploadEventImage`. GIFs and photos the browser
+- **Every photo upload goes through `<PhotoField>`**: a crop screen
+  (react-easy-crop, whole photo shown) with a choice of **Landscape 16:9** or
+  **Portrait 4:5** (posters), pre-picked from the photo's shape, then
+  `uploadEventImage`. The shape is stored (`events.image_shape`,
+  `venues.cover_shape`, migration 026) and pages lay out by it: a portrait
+  image is shown whole above the title on event/venue pages, and beside the
+  title on map cards (`MapCardPoster`). Tapping any image opens it full screen
+  (`ImageViewer`, tap to zoom). GIFs and photos the browser
   cannot open (HEIC on desktop) skip the crop.
 
 ## Staff review (venues go live only once checked)

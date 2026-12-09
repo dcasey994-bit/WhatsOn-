@@ -114,3 +114,5 @@
   color: var(--danger);
   font-weight: 600;
 }
+
+.card-image.is-portrait { background-position: center 22%; }

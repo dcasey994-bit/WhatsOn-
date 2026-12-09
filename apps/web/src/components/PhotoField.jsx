@@ -5,22 +5,41 @@ import { uploadEventImage } from '../data/eventsStore.js'
 import { canDecode, cropImage } from '../lib/cropImage.js'
 import './PhotoField.css'
 
-// Event photos and venue cover photos are shown cover-fitted in wide frames
-// (cards, the event and venue page heroes). Cropping to one wide shape means
+// Event photos and venue cover photos come in two shapes, chosen on the crop
+// screen: landscape (16:9, a photo) or portrait (4:5, a poster — the Instagram
+// portrait size). Pages lay themselves out by the shape (migration 026), so
 // what the venue frames is what people see.
-export const PHOTO_ASPECT = 16 / 9
+const SHAPES = {
+  landscape: { aspect: 16 / 9, label: 'Landscape' },
+  portrait:  { aspect: 4 / 5,  label: 'Portrait (poster)' },
+}
+
+// The shape nearer the photo's own: taller than wide → portrait.
+async function naturalShape(file) {
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    const tall = bitmap.height > bitmap.width
+    bitmap.close?.()
+    return tall ? 'portrait' : 'landscape'
+  } catch {
+    return 'landscape'
+  }
+}
 
 // A photo picker with a crop step: choose a photo, drag and zoom it inside the
 // frame, then it is cut to that frame, shrunk and uploaded. `onChange` gets the
 // public URL ('' when removed). `onBusyChange` lets the form disable its submit
 // button while the crop screen is open or the upload is running.
-export default function PhotoField({ label, hint, value, onChange, onBusyChange, onError, aspect = PHOTO_ASPECT }) {
+// `shape` / `onShapeChange`: 'landscape' | 'portrait', picked on the crop screen.
+export default function PhotoField({ label, hint, value, onChange, onBusyChange, onError, shape = 'landscape', onShapeChange }) {
   const inputRef = useRef(null)
   const [pending, setPending] = useState(null) // { file, src } while cropping
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [area, setArea] = useState(null)
   const [uploading, setUploading] = useState(false)
+  const [cropShape, setCropShape] = useState('landscape')
+  const aspect = SHAPES[cropShape].aspect
 
   const busy = Boolean(pending) || uploading
   useEffect(() => { onBusyChange?.(busy) }, [busy, onBusyChange])
@@ -53,10 +72,13 @@ export default function PhotoField({ label, hint, value, onChange, onBusyChange,
     if (!file) return
     // A GIF would lose its animation, and a photo this browser cannot open
     // cannot be shown to crop — both go up as they are, as before.
+    const natural = await naturalShape(file)
     if (file.type === 'image/gif' || !(await canDecode(file))) {
+      onShapeChange?.(natural)
       upload(file)
       return
     }
+    setCropShape(natural)
     setCrop({ x: 0, y: 0 })
     setZoom(1)
     setArea(null)
@@ -66,6 +88,7 @@ export default function PhotoField({ label, hint, value, onChange, onBusyChange,
   async function handleUse() {
     const { file } = pending
     const chosen = area
+    onShapeChange?.(cropShape)
     // Busy without a gap, so the form cannot be submitted mid-crop.
     setUploading(true)
     setPending(null)
@@ -84,8 +107,8 @@ export default function PhotoField({ label, hint, value, onChange, onBusyChange,
       <span className="photo-field-label">{label}</span>
       {value && (
         <div
-          className="photo-field-preview"
-          style={{ backgroundImage: `url(${value})`, aspectRatio: aspect }}
+          className={`photo-field-preview ${shape === 'portrait' ? 'is-portrait' : ''}`}
+          style={{ backgroundImage: `url(${value})`, aspectRatio: SHAPES[shape]?.aspect ?? SHAPES.landscape.aspect }}
           role="img"
           aria-label="Chosen photo"
         />
@@ -106,6 +129,21 @@ export default function PhotoField({ label, hint, value, onChange, onBusyChange,
       {pending && createPortal(
         <div className="photo-crop" role="dialog" aria-modal="true" aria-label="Crop photo">
           <p className="photo-crop-title">Move and zoom to fit the frame</p>
+          {onShapeChange && (
+            <div className="photo-crop-shapes" role="group" aria-label="Shape">
+              {Object.entries(SHAPES).map(([key, s]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={cropShape === key ? 'is-on' : ''}
+                  aria-pressed={cropShape === key}
+                  onClick={() => { setCropShape(key); setCrop({ x: 0, y: 0 }); setZoom(1) }}
+                >
+                  <span className={`photo-crop-shape-icon is-${key}`} aria-hidden="true" /> {s.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="photo-crop-area">
             <Cropper
               image={pending.src}
@@ -115,7 +153,9 @@ export default function PhotoField({ label, hint, value, onChange, onBusyChange,
               onCropChange={setCrop}
               onZoomChange={setZoom}
               onCropComplete={(_, pixels) => setArea(pixels)}
-              objectFit="cover"
+              // contain: the whole photo is on screen, so a poster already the
+              // frame's shape fits it exactly rather than losing its sides.
+              objectFit="contain"
               showGrid={false}
             />
           </div>

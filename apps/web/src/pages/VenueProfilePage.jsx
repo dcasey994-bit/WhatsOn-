@@ -8,6 +8,7 @@ import ErrorBanner from '../components/ErrorBanner.jsx'
 import ReportHide from '../components/ReportHide.jsx'
 import OpeningHours from '../components/OpeningHours.jsx'
 import TagChips from '../components/TagChips.jsx'
+import ImageViewer from '../components/ImageViewer.jsx'
 import SpecialsList from '../components/SpecialsList.jsx'
 import { useVenueSpecials } from '../data/specials.js'
 import { hasHours } from '../data/openingHours.js'
@@ -21,6 +22,7 @@ export default function VenueProfilePage() {
   const [venue, setVenue] = useState(null)
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
+  const [viewing, setViewing] = useState(false)   // the cover, full screen
   const specials = useVenueSpecials(id)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -76,13 +78,35 @@ export default function VenueProfilePage() {
 
   return (
     <div className="venue-profile detail-shell">
-      {/* Hero */}
+      {/* Hero. A portrait cover is shown whole, with the name under it. */}
+      {venue.cover_image_url && venue.cover_shape === 'portrait' ? (
+      <div className="vp-hero detail-poster-hero detail-hero-base">
+        <button className="back-btn" onClick={() => navigate(-1)}>← Back</button>
+        <button
+          type="button"
+          className="detail-poster"
+          style={{ backgroundImage: `url(${venue.cover_image_url})` }}
+          onClick={() => setViewing(true)}
+          aria-label="View the full image"
+        />
+        <div className="hero-content">
+          <div className="vp-hero-row">
+            {venue.type && <span className="hero-badge vp-type-badge">{resolveVenueType(venue.type)}</span>}
+            <VenueSaveButton venueId={venue.id} />
+          </div>
+          <h1 className="hero-title">{venue.name}</h1>
+        </div>
+      </div>
+      ) : (
       <div
         className={`vp-hero detail-hero-base ${venue.cover_image_url ? 'has-image on-image' : ''}`}
         style={venue.cover_image_url
           ? { backgroundImage: `linear-gradient(to top, rgba(15,15,20,0.98) 12%, rgba(15,15,20,0.55) 60%, rgba(15,15,20,0.35)), url(${venue.cover_image_url})` }
           : undefined}
       >
+        {venue.cover_image_url && (
+          <button type="button" className="hero-tap" onClick={() => setViewing(true)} aria-label="View the full image" />
+        )}
         <button className="back-btn" onClick={() => navigate(-1)}>← Back</button>
         <div className="hero-content">
           <div className="vp-hero-row">
@@ -92,6 +116,10 @@ export default function VenueProfilePage() {
           <h1 className="hero-title">{venue.name}</h1>
         </div>
       </div>
+      )}
+      {viewing && venue.cover_image_url && (
+        <ImageViewer src={venue.cover_image_url} alt={venue.name} onClose={() => setViewing(false)} />
+      )}
 
       {/* Body */}
       <div className="detail-body-base">

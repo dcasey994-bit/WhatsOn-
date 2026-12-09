@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getCategory } from '../data/events.js'
 import { resolveVenueType, getVenueTypeColor } from '../data/venueTypes.js'
@@ -5,7 +6,8 @@ import { distanceKm, formatDistance } from '../data/location.js'
 import { statusNow, statusText } from '../data/openingHours.js'
 import { areaFromAddress } from '../lib/area.js'
 import VenueSaveButton from './VenueSaveButton.jsx'
-import MapCardHero from './MapCardHero.jsx'
+import MapCardHero, { MapCardPoster } from './MapCardHero.jsx'
+import ImageViewer from './ImageViewer.jsx'
 import { VENUE_ICON } from '../data/mapIcons.js'
 import { featureInfo } from '../data/tags.js'
 import { useVenueSpecials, onNowFor, kindInfo } from '../data/specials.js'
@@ -19,6 +21,7 @@ const SHOWN = 3
 export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
   const navigate = useNavigate()
   const specials = useVenueSpecials(venue?.id)
+  const [viewing, setViewing] = useState(false)
   if (!venue) return null
   const special = onNowFor(specials)
 
@@ -30,12 +33,15 @@ export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
   const open = statusNow(venue.hours)
   const kitchen = statusNow(venue.kitchen_hours)
   const features = (venue.features || []).map(featureInfo).filter(Boolean).slice(0, 3)
+  const portrait = Boolean(venue.cover_image_url) && venue.cover_shape === 'portrait'
   const upcoming = [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 
   return (
     <div className="map-sheet mc" role="dialog" aria-label={venue.name}>
       <MapCardHero
         image={venue.cover_image_url}
+        portrait={portrait}
+        onImageClick={() => setViewing(true)}
         color={getVenueTypeColor(type)}
         icon={VENUE_ICON[type] || '📍'}
         badge={type}
@@ -43,8 +49,17 @@ export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
         onClose={onClose}
       />
       <div className="mc-body">
-        <h3 className="mc-title">{venue.name}</h3>
-        {place && <p className="mc-area">{place}</p>}
+        {portrait ? (
+          <MapCardPoster image={venue.cover_image_url} onClick={() => setViewing(true)}>
+            <h3 className="mc-title">{venue.name}</h3>
+            {place && <p className="mc-area">{place}</p>}
+          </MapCardPoster>
+        ) : (
+          <>
+            <h3 className="mc-title">{venue.name}</h3>
+            {place && <p className="mc-area">{place}</p>}
+          </>
+        )}
 
         {(open || kitchen || special || features.length > 0) && (
           <div className="mc-tags">
@@ -93,6 +108,9 @@ export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
           <VenueSaveButton venueId={venue.id} className="mc-square" />
         </div>
       </div>
+      {viewing && venue.cover_image_url && (
+        <ImageViewer src={venue.cover_image_url} alt={venue.name} onClose={() => setViewing(false)} />
+      )}
     </div>
   )
 }

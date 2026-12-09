@@ -128,3 +128,60 @@
 a.detail-row-value {
   color: var(--accent);
 }
+
+/* ── Tap the picture to see it full screen ─────────────────────────────── */
+
+/* Landscape heroes: an invisible button over the photo. The back button and
+   the title sit above it; the title lets taps through to it. */
+.hero-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: zoom-in;
+}
+.detail-hero-base .back-btn { z-index: 2; }
+.detail-hero-base.has-image .hero-content {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.detail-hero-base.has-image .hero-content button { pointer-events: auto; }
+
+/* ── Portrait (poster) heroes: the image whole, the title under it ─────── */
+
+.detail-poster-hero {
+  padding: calc(60px + var(--safe-top)) 16px 8px;
+  background: var(--bg);
+}
+
+.detail-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: none;
+  padding: 0;
+  border-radius: 16px;
+  background-color: var(--card);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  cursor: zoom-in;
+}
+
+.detail-poster-hero .hero-content { margin-top: 16px; padding: 0 4px; }
+
+/* Desktop: the poster at a sensible size, details beside it */
+@media (min-width: 1024px) {
+  .detail-poster-hero {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 28px;
+    align-items: end;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .detail-poster-hero .hero-content { margin: 0 0 8px; }
+}

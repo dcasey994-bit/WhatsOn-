@@ -51,7 +51,7 @@ export function normalizeWebsite(url) {
 
 // Events with the venue fields the app shows and filters on: its photo and
 // times (map card), type and features (Advanced search).
-export const EVENT_SELECT = '*, venues(name, address, lat, lng, cover_image_url, hours, kitchen_hours, type, features)'
+export const EVENT_SELECT = '*, venues(name, address, lat, lng, cover_image_url, cover_shape, hours, kitchen_hours, type, features)'
 
 // Convert a DB event row (with joined venue) to the shape the UI expects
 export function dbEventToLocal(row) {
@@ -81,8 +81,10 @@ export function dbEventToLocal(row) {
     ticket_url: row.ticket_url || null,
     artist_bio: '',
     image: row.image_url || null,
+    imageShape: row.image_shape || 'landscape',
     // The venue's photo and times, for the map card when the event has none.
     venueCover: row.venues?.cover_image_url || null,
+    venueCoverShape: row.venues?.cover_shape || 'landscape',
     venueHours: row.venues?.hours || null,
     kitchenHours: row.venues?.kitchen_hours || null,
     specialOffer: row.special_offer || null,

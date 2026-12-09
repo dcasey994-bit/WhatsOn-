@@ -8,7 +8,8 @@ import { distanceKm, formatDistance } from '../data/location.js'
 import { DAYS } from '../data/openingHours.js'
 import { areaFromAddress } from '../lib/area.js'
 import { shareLink } from '../lib/share.js'
-import MapCardHero from './MapCardHero.jsx'
+import MapCardHero, { MapCardPoster } from './MapCardHero.jsx'
+import ImageViewer from './ImageViewer.jsx'
 import { CATEGORY_ICON } from '../data/mapIcons.js'
 import { tagInfo, featureInfo } from '../data/tags.js'
 import { useVenueSpecials, duringFor, kindInfo } from '../data/specials.js'
@@ -34,6 +35,7 @@ export default function MapEventSheet({ event, coords, onClose }) {
   const navigate = useNavigate()
   const [saved, setSaved] = useState(() => event ? isSaved(event.id) : false)
   const [copied, setCopied] = useState(false)
+  const [viewing, setViewing] = useState(false)
   const specials = useVenueSpecials(event?.venueId)
 
   useEffect(() => {
@@ -71,36 +73,52 @@ export default function MapEventSheet({ event, coords, onClose }) {
     }
   }
 
+  // The event's own image, else the venue's cover — and that image's shape.
+  const img = event.image || event.venueCover
+  const portrait = Boolean(img) && (event.image ? event.imageShape : event.venueCoverShape) === 'portrait'
+
+  const head = (
+    <>
+      <h3 className="mc-title">{event.name}</h3>
+
+      {event.fromDB && event.venueId ? (
+        <button className="mc-venue" onClick={() => navigate(`/venue/${event.venueId}`)}>
+          📍 <span className="mc-venue-name">{event.venue}</span> <span className="mc-chev">›</span>
+        </button>
+      ) : (
+        <p className="mc-venue">📍 {event.venue}</p>
+      )}
+      {place && <p className="mc-area">{place}</p>}
+
+      <p className="mc-when">
+        <span>{whenLabel(event)}</span>
+        <span className="mc-sep">·</span>
+        <span>{formatTimeRange(event.time, event.endTime)}</span>
+        <span className="mc-sep">·</span>
+        <span className={event.price === 0 ? 'mc-free' : ''}>
+          {event.price === 0 ? 'Free' : `£${event.price}`}
+        </span>
+      </p>
+    </>
+  )
+
   return (
     <div className="map-sheet mc" role="dialog" aria-label={event.name}>
       <MapCardHero
-        image={event.image || event.venueCover}
+        image={img}
+        portrait={portrait}
+        onImageClick={() => setViewing(true)}
         color={cat.color}
         icon={icon}
         badge={cat.label}
         onClose={onClose}
       />
       <div className="mc-body">
-        <h3 className="mc-title">{event.name}</h3>
-
-        {event.fromDB && event.venueId ? (
-          <button className="mc-venue" onClick={() => navigate(`/venue/${event.venueId}`)}>
-            📍 <span className="mc-venue-name">{event.venue}</span> <span className="mc-chev">›</span>
-          </button>
-        ) : (
-          <p className="mc-venue">📍 {event.venue}</p>
-        )}
-        {place && <p className="mc-area">{place}</p>}
-
-        <p className="mc-when">
-          <span>{whenLabel(event)}</span>
-          <span className="mc-sep">·</span>
-          <span>{formatTimeRange(event.time, event.endTime)}</span>
-          <span className="mc-sep">·</span>
-          <span className={event.price === 0 ? 'mc-free' : ''}>
-            {event.price === 0 ? 'Free' : `£${event.price}`}
-          </span>
-        </p>
+        {portrait ? (
+          <MapCardPoster image={img} onClick={() => setViewing(true)}>
+            {head}
+          </MapCardPoster>
+        ) : head}
 
         <div className="mc-tags">
           {event.specialOffer && <span className="mc-tag is-offer">🎉 {event.specialOffer}</span>}
@@ -133,6 +151,7 @@ export default function MapEventSheet({ event, coords, onClose }) {
           </button>
         </div>
       </div>
+      {viewing && img && <ImageViewer src={img} alt={event.name} onClose={() => setViewing(false)} />}
     </div>
   )
 }

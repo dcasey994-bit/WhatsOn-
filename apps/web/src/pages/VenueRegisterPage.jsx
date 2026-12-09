@@ -12,7 +12,7 @@ import './VenuePage.css'
 
 const BLANK_VENUE = {
   name: '', address: '',
-  phone: '', website: '', capacity: '', type: 'Pub', role: '', cover_image_url: '',
+  phone: '', website: '', capacity: '', type: 'Pub', role: '', cover_image_url: '', cover_shape: 'landscape',
 }
 
 // What the person registering does at the venue. Shown to WhatsOn? staff when
@@ -76,6 +76,7 @@ export default function VenueRegisterPage() {
         type: venueForm.type,
         submitter_role: venueForm.role || null,
         cover_image_url: venueForm.cover_image_url || null,
+        cover_shape: venueForm.cover_image_url ? venueForm.cover_shape : 'landscape',
       })
       // Staff check every venue before it goes on the map; tell them this one
       // is waiting. Best effort — it is in their queue regardless.
@@ -149,6 +150,8 @@ export default function VenueRegisterPage() {
             hint="Shown at the top of your venue page. A photo of the bar or the front works well."
             value={venueForm.cover_image_url}
             onChange={url => setVenueForm(f => ({ ...f, cover_image_url: url }))}
+            shape={venueForm.cover_shape}
+            onShapeChange={cover_shape => setVenueForm(f => ({ ...f, cover_shape }))}
             onBusyChange={setUploadingCover}
             onError={setError}
           />

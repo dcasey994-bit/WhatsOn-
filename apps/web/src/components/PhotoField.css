@@ -132,3 +132,42 @@
   background: var(--accent);
   color: #000;
 }
+
+/* Landscape / Portrait on the crop screen */
+.photo-crop-shapes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+
+.photo-crop-shapes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photo-crop-shapes button.is-on {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+.photo-crop-shape-icon {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+}
+.photo-crop-shape-icon.is-landscape { width: 18px; height: 10px; }
+.photo-crop-shape-icon.is-portrait  { width: 11px; height: 14px; }
+
+/* The preview under the field: a portrait poster shouldn't fill the form */
+.photo-field-preview.is-portrait { width: 220px; max-width: 100%; }

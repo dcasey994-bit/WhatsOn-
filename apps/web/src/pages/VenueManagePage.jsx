@@ -37,6 +37,7 @@ const BLANK_EVENT = {
   special_offer: '',
   tags: [],
   features: null,   // null = same as the venue
+  image_shape: 'landscape',
 }
 
 export default function VenueManagePage() {
@@ -174,6 +175,7 @@ export default function VenueManagePage() {
       ticket_url: form.ticket_url || null,
       description: form.description,
       image_url: form.image_url || null,
+      image_shape: form.image_url ? form.image_shape : 'landscape',
       special_offer: form.special_offer?.trim() || null,
       tags: cleanTags(form.tags, form.category),
       features: form.features === null ? null : cleanFeatures(form.features),
@@ -273,6 +275,7 @@ export default function VenueManagePage() {
       special_offer: ev.special_offer ?? '',
       tags: ev.tags ?? [],
       features: ev.features ?? null,
+      image_shape: ev.image_shape ?? 'landscape',
     })
     setEditingId(ev.id)
     resetEventExtras()
@@ -317,6 +320,7 @@ export default function VenueManagePage() {
       kitchen_hours: venue.kitchen_hours ?? null,
       cover_image_url: venue.cover_image_url ?? '',
       features: venue.features ?? [],
+      cover_shape: venue.cover_shape ?? 'landscape',
     })
     setGeocoded({ lat: venue.lat, lng: venue.lng, display: venue.address })
     setVenueError(null)
@@ -356,6 +360,7 @@ export default function VenueManagePage() {
         // Superseded once the week is set; kept only as a fallback before that.
         opening_hours: hasHours(cleanWeek(venueForm.hours)) ? null : (venueForm.opening_hours.trim() || null),
         cover_image_url: venueForm.cover_image_url || null,
+        cover_shape: venueForm.cover_image_url ? venueForm.cover_shape : 'landscape',
         features: cleanFeatures(venueForm.features),
       })
       setVenue(v => ({ ...v, ...updated }))
@@ -570,6 +575,8 @@ export default function VenueManagePage() {
               label="Event image (optional)"
               value={form.image_url}
               onChange={url => setForm(f => ({ ...f, image_url: url }))}
+              shape={form.image_shape}
+              onShapeChange={image_shape => setForm(f => ({ ...f, image_shape }))}
               onBusyChange={setUploading}
               onError={setError}
             />
@@ -668,6 +675,8 @@ export default function VenueManagePage() {
               label="Cover photo"
               value={venueForm.cover_image_url}
               onChange={url => setVenueForm(f => ({ ...f, cover_image_url: url }))}
+              shape={venueForm.cover_shape}
+              onShapeChange={cover_shape => setVenueForm(f => ({ ...f, cover_shape }))}
               onBusyChange={setUploadingCover}
               onError={setVenueError}
             />
