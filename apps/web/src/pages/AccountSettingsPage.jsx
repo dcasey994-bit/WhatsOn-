@@ -5,6 +5,7 @@ import { clearLocalSaves } from '../data/savedStore.js'
 import { getTheme, setTheme } from '../data/themeStore.js'
 import Header from '../components/Header.jsx'
 import { getAppVersionLabel } from '../lib/appVersion.js'
+import { fetchHiddenVenueList, unhideVenue, useHiddenVenueIds } from '../data/hiddenVenuesStore.js'
 
 import './AccountSettingsPage.css'
 
@@ -133,6 +134,8 @@ export default function AccountSettingsPage() {
           </div>
         </section>
 
+        <HiddenVenues />
+
         {/* About */}
         <section className="settings-section">
           <h2 className="settings-section-title">About</h2>
@@ -216,5 +219,47 @@ export default function AccountSettingsPage() {
 
       </div>
     </div>
+  )
+}
+
+// Venues hidden with "Hide this venue" (the block), and the way back.
+function HiddenVenues() {
+  const ids = useHiddenVenueIds()
+  const [list, setList] = useState(null)
+  const [error, setError] = useState(null)
+  const key = [...ids].sort().join(',')
+
+  useEffect(() => {
+    let active = true
+    fetchHiddenVenueList()
+      .then(rows => { if (active) setList(rows) })
+      .catch(() => { if (active) setError("Couldn't load your hidden venues.") })
+    return () => { active = false }
+  }, [key])
+
+  async function show(id) {
+    setError(null)
+    try { await unhideVenue(id) } catch (err) { setError(err.message) }
+  }
+
+  return (
+    <section className="settings-section">
+      <h2 className="settings-section-title">Hidden venues</h2>
+      {list && list.length === 0 && (
+        <p className="settings-hint">
+          None. To stop seeing a venue's events, open one and tap "Hide this venue".
+        </p>
+      )}
+      {list && list.map(v => (
+        <div key={v.id} className="settings-hidden-row">
+          <span className="settings-hidden-name">
+            {v.name}
+            {v.address && <span className="settings-hidden-addr">{v.address}</span>}
+          </span>
+          <button className="settings-hidden-btn" onClick={() => show(v.id)}>Show again</button>
+        </div>
+      ))}
+      {error && <p className="settings-hint settings-error">{error}</p>}
+    </section>
   )
 }

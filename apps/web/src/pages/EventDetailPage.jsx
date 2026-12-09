@@ -9,6 +9,7 @@ import { isSaved, toggleSaved, isGoing, toggleGoing, subscribe } from '../data/s
 import { useUserLocation, distanceKm, formatDistance } from '../data/location.js'
 import { ensureSignedIn } from '../data/authGate.js'
 import { shareLink } from '../lib/share.js'
+import ReportHide from '../components/ReportHide.jsx'
 import './detail-shared.css'
 import './EventDetailPage.css'
 
@@ -217,6 +218,10 @@ export default function EventDetailPage() {
           </section>
         )}
 
+        {/* Report / hide. Not on the venue's preview of its own event. */}
+        {event.fromDB && !isPreview && (
+          <ReportHide eventId={event.id} venueId={event.venueId} venueName={event.venue} />
+        )}
       </div>
 
       {/* Sticky CTA */}

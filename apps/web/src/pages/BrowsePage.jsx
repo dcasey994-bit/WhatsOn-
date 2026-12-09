@@ -15,6 +15,7 @@ import SearchBar from '../components/SearchBar.jsx'
 import { matchesQuery, matchesVenueQuery } from '../data/search.js'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import './BrowsePage.css'
+import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
 
 export default function BrowsePage() {
   const events = useEvents()
@@ -27,7 +28,9 @@ export default function BrowsePage() {
   const [venueType, setVenueType] = useState('all')
   const [day, setDay] = useState(() => todayKey())
   const [query, setQuery] = useState('')
-  const [venues, setVenues] = useState([])
+  const [allVenues, setVenues] = useState([])
+  // Minus any the person has hidden ("Hide this venue").
+  const venues = useWithoutHidden(allVenues, 'id')
   const [venuesError, setVenuesError] = useState(false)
   const [venuesLoading, setVenuesLoading] = useState(true)
 

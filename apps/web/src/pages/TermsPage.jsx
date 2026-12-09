@@ -9,7 +9,7 @@ export default function TermsPage() {
       <div className="legal-head">
         <button className="legal-back" onClick={() => navigate(-1)}>← Back</button>
         <h1>Terms of Service</h1>
-        <p className="legal-updated">Last updated: November 2026</p>
+        <p className="legal-updated">Last updated: December 2026</p>
       </div>
 
       <div className="legal-body">
@@ -63,6 +63,24 @@ export default function TermsPage() {
           <p>
             Do not misuse the service: no false listings, no attempting to access
             other people's accounts or venues, no automated scraping.
+          </p>
+          <p>
+            There is no tolerance for objectionable or abusive content: nothing
+            hateful, harassing, sexually explicit, violent, illegal, or that
+            promotes discrimination. Venues that post it will have their
+            listings removed and their accounts closed.
+          </p>
+        </section>
+
+        <section>
+          <h2>Reporting and hiding</h2>
+          <p>
+            Every event and venue page has a <strong>Report</strong> option. We
+            review every report and act on it within 24 hours, removing
+            content that breaks these Terms. You can also tap <strong>Hide
+            this venue</strong> to stop seeing a venue's events; you can undo
+            this in Account settings. You can also email us at{' '}
+            <a href="mailto:hello@whatsonapp.uk">hello@whatsonapp.uk</a>.
           </p>
         </section>
 

@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { isNative } from '../lib/platform.js'
 import { fetchUpcomingEvents, dbEventToLocal } from './eventsStore.js'
+import { useHiddenVenueIds } from './hiddenVenuesStore.js'
 
 const EventsContext = createContext({ events: [], reload: () => {}, error: false, loading: true })
 
@@ -155,8 +156,16 @@ export function EventsProvider({ children }) {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [reloadIfStale])
 
+  // Venues this person has hidden ("Hide this venue") drop out of every list
+  // and the map, everywhere that reads events from here.
+  const hiddenIds = useHiddenVenueIds()
+  const visible = useMemo(
+    () => (hiddenIds.size ? events.filter(e => !hiddenIds.has(String(e.venueId))) : events),
+    [events, hiddenIds],
+  )
+
   return (
-    <EventsContext.Provider value={{ events, reload: load, error, loading }}>
+    <EventsContext.Provider value={{ events: visible, reload: load, error, loading }}>
       {children}
     </EventsContext.Provider>
   )

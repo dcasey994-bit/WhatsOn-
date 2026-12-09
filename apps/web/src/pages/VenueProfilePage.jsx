@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { fetchVenueById, fetchPublicVenueEvents } from '../data/eventsStore.js'
 import { resolveVenueType } from '../data/venueTypes.js'
 import VenueSaveButton from '../components/VenueSaveButton.jsx'
 import EventCard from '../components/EventCard.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
+import ReportHide from '../components/ReportHide.jsx'
 import './detail-shared.css'
 import './VenueProfilePage.css'
 
 export default function VenueProfilePage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [venue, setVenue] = useState(null)
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -165,6 +167,11 @@ export default function VenueProfilePage() {
             </div>
           )}
         </section>
+
+        {/* Not for the venue's own team, nor their preview of the page. */}
+        {!venue.memberRole && !pathname.startsWith('/manage/preview') && (
+          <ReportHide venueId={venue.id} venueName={venue.name} />
+        )}
       </div>
     </div>
   )

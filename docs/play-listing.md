@@ -111,6 +111,7 @@ Data types to tick, all "Collected", none "Shared":
 | App activity → Other actions | Optional | App functionality | Saved and going events |
 | Photos and videos → Photos | Optional | App functionality | Venues' event images |
 | Personal info → Other info | Optional | App functionality | Venue name, address, phone, website |
+| App activity → Other user-generated content | Optional | App functionality | Reports of events/venues, and hidden venues (since 1.1.10) |
 
 **Do not tick:**
 - **Location** — used on the device to centre the map, never sent anywhere.

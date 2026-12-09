@@ -144,6 +144,21 @@
   set by a trigger, 10 an hour) and emails hello@ via Resend, Reply-To the
   sender. Staff read it in /admin → Feedback (`staff_feedback()` RPC).
 
+## Report and hide (the stores' user-generated-content rules)
+- Migration 021. Every event and venue page ends with **Report** and **Hide
+  this venue** (`ReportHide.jsx`; not on the venue's own preview, nor for its
+  team). Both need an account. Apple 1.2 and Google Play's UGC policy require
+  them, and App Review asks to see them in the screen recording.
+- **Report** → `report` Netlify function → `reports` table, inserted *as the
+  user* (who/what/names set by a trigger, 10 an hour), then emailed to hello@.
+  Staff see and close them in /admin → Reports (`staff_reports()`,
+  `staff_resolve_report()`, logged in Activity). **The Terms promise action
+  within 24 hours.**
+- **Hide** → `hidden_venues` (own rows only). `hiddenVenuesStore.js` loads it on
+  sign-in; `EventsContext` drops hidden venues' events everywhere, and
+  `useWithoutHidden` drops the venues from the venue lists. Undo: Account
+  settings → Hidden venues.
+
 ## Drafts and photos
 - **Unfinished forms are kept on the device** (`src/lib/drafts.js`, localStorage,
   keyed by user; 30 days): venue registration, and a new event per venue. They

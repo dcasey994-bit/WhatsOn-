@@ -12,6 +12,7 @@ import EventCard from '../components/EventCard.jsx'
 import VenueCard from '../components/VenueCard.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import './SavedPage.css'
+import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
 
 export default function SavedPage() {
   const events = useEvents()
@@ -21,7 +22,9 @@ export default function SavedPage() {
   const [savedIds, setSavedIds] = useState(() => getSavedIds())
   const [savedVenueIds, setSavedVenueIds] = useState(() => getSavedVenueIds())
   const [user, setUser] = useState(() => getUser())
-  const [venues, setVenues] = useState([])
+  const [allVenues, setVenues] = useState([])
+  // Minus any the person has hidden ("Hide this venue").
+  const venues = useWithoutHidden(allVenues, 'id')
   const [venuesError, setVenuesError] = useState(false)
   const [venuesLoading, setVenuesLoading] = useState(true)
   const [savedEvents, setSavedEvents] = useState([])

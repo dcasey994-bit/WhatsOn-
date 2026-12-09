@@ -29,6 +29,7 @@ import MapVenueSheet from '../components/MapVenueSheet.jsx'
 import MapVenueEventsSheet from '../components/MapVenueEventsSheet.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
 import './DiscoverPage.css'
+import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
 
 const BALHAM = [51.4435, -0.1527]
 
@@ -206,7 +207,9 @@ export default function DiscoverPage() {
   const [selected, setSelected] = useState(null)
   const [selectedGroup, setSelectedGroup] = useState(null)  // venue with >1 event
   const [selectedVenue, setSelectedVenue] = useState(null)
-  const [venues, setVenues] = useState([])
+  const [allVenues, setVenues] = useState([])
+  // Minus any the person has hidden ("Hide this venue").
+  const venues = useWithoutHidden(allVenues, 'id')
   const [venuesError, setVenuesError] = useState(false)
   const mapMode = useView()
   const switchView = useSwitchView()

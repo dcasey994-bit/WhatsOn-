@@ -1,4 +1,4 @@
-# 1.1.9 released 7 Dec 2026: venue photo on registration, crop photos before upload, drafts kept, light/dark asked on first open
+# 1.1.10 released 9 Dec 2026: report events and venues, hide a venue (store UGC rules)
 # Changing this file and pushing starts the Android release build — see README.md.
 # The one line that is not a comment is the version.
-1.1.9
+1.1.10

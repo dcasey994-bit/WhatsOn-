@@ -20,7 +20,7 @@ WhatsOn? shows what's on tonight at pubs, bars and music venues in Clapham, Balh
 - No account is needed to browse. Open the app: the map shows the day's events. Use the day strip and the category filters, or the Browse tab for a list. Tap any event for details and its venue.
 - To save events, mark Going, or use the venue side, sign in with the demo account in Sign-In Information. It is a demo account, so it sees our sample venues and events.
 - Venue side: tap the initials (top right) → Mode → "My venue". From there you can add a venue and post events. New venues are checked by our team before they appear publicly; the demo account's venues skip that check so you can see the full flow.
-- Report / hide: on any event page, the "Report" option lets a user report the event to us, and "Hide this venue" removes that venue's events from their map and lists.
+- Report and block: at the bottom of every event page and venue page there are "Report this event" (or "Report this venue") and "Hide this venue". A report goes straight to our team, who act on it within 24 hours. "Hide this venue" blocks that venue: its events no longer appear on the user's map or lists, and it can be undone in Account settings → Hidden venues. Both need the user to be signed in.
 - Account deletion: initials → Account settings → Delete account.
 
 4. EXTERNAL SERVICES

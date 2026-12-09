@@ -90,6 +90,19 @@ export async function fetchFeedback() {
   return data || []
 }
 
+// Reports from users ("Report this event / venue"), open ones first.
+export async function fetchReports() {
+  const { data, error } = await supabase.rpc('staff_reports', { lim: 200 })
+  if (error) throw friendly(error)
+  return data || []
+}
+
+// Close a report once dealt with (content removed, or nothing wrong).
+export async function resolveReport(id, note) {
+  const { error } = await supabase.rpc('staff_resolve_report', { rid: id, note: note || null })
+  if (error) throw friendly(error)
+}
+
 // ── Managing staff (owner) ──────────────────────────────────────────────────
 
 export async function fetchStaff() {

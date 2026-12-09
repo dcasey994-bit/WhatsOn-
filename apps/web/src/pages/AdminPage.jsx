@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import {
   myStaffRole, twoStepState, startTwoStepSetup, verifyTwoStep,
-  fetchReviewQueue, reviewVenue, fetchAudit, fetchFeedback, fetchStaff, addStaff, removeStaff,
+  fetchReviewQueue, reviewVenue, fetchAudit, fetchFeedback, fetchReports, resolveReport, fetchStaff, addStaff, removeStaff,
 } from '../data/staffStore.js'
 import { getUser } from '../data/authStore.js'
 import './AdminPage.css'
@@ -16,7 +16,7 @@ import './AdminPage.css'
 // just walks them through that and shows the results.
 
 const ROLE = { owner: 'Owner', manager: 'Manager', staff: 'Works there', promoter: 'Promoter / runs events', other: 'Other' }
-const ACTION = { approve: 'approved', reject: 'rejected', add_staff: 'added staff', remove_staff: 'removed staff' }
+const ACTION = { approve: 'approved', reject: 'rejected', add_staff: 'added staff', remove_staff: 'removed staff', resolve_report: 'closed a report about' }
 const when = d => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 export default function AdminPage() {
@@ -51,12 +51,14 @@ export default function AdminPage() {
       <div className="ad-tabs">
         <button className={tab === 'queue' ? 'active' : ''} onClick={() => setTab('queue')}>To review</button>
         <button className={tab === 'decided' ? 'active' : ''} onClick={() => setTab('decided')}>Decided</button>
+        <button className={tab === 'reports' ? 'active' : ''} onClick={() => setTab('reports')}>Reports</button>
         <button className={tab === 'feedback' ? 'active' : ''} onClick={() => setTab('feedback')}>Feedback</button>
         <button className={tab === 'log' ? 'active' : ''} onClick={() => setTab('log')}>Activity</button>
         {role === 'owner' && <button className={tab === 'staff' ? 'active' : ''} onClick={() => setTab('staff')}>Staff</button>}
       </div>
       {tab === 'queue' && <Queue />}
       {tab === 'decided' && <Queue decided />}
+      {tab === 'reports' && <ReportList />}
       {tab === 'feedback' && <FeedbackList />}
       {tab === 'log' && <Activity />}
       {tab === 'staff' && role === 'owner' && <StaffList />}
@@ -271,6 +273,67 @@ function FeedbackList() {
         {f.app_version && <> · {f.app_version}</>}
         {f.page && <> · on {f.page}</>}
       </p>
+    </div>
+  ))
+}
+
+// ── Reports from users ──────────────────────────────────────────────────────
+// The Terms promise action within 24 hours. Remove the content (the venue's
+// Edit screen, or reject the venue in "Decided"), then close the report.
+const REPORT_REASON = {
+  offensive: 'Offensive',
+  misleading: 'Wrong / misleading',
+  spam: 'Spam / not real',
+  other: 'Other',
+}
+
+function ReportList() {
+  const [rows, setRows] = useState(null)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(null)
+  const load = useCallback(() => { fetchReports().then(setRows).catch(err => setError(err.message)) }, [])
+  useEffect(() => { load() }, [load])
+
+  async function close(r) {
+    const note = prompt('Closing this report. What did you do? (e.g. "Removed the event", "Nothing wrong")')
+    if (note === null) return
+    setBusy(r.id)
+    setError(null)
+    try { await resolveReport(r.id, note); load() } catch (err) { setError(err.message) }
+    setBusy(null)
+  }
+
+  if (error) return <p className="ad-error">{error}</p>
+  if (!rows) return <p className="ad-muted">Loading…</p>
+  if (!rows.length) return <p className="ad-muted">No reports yet.</p>
+  return rows.map(r => (
+    <div key={r.id} className="ad-card">
+      <div className="ad-head">
+        <span className={`ad-status ${r.resolved_at ? 'ad-fb-other' : 'ad-fb-problem'}`}>
+          {r.resolved_at ? 'Closed' : 'Open'} · {REPORT_REASON[r.reason] || r.reason}
+        </span>
+        <span className="ad-small">{when(r.created_at)}</span>
+      </div>
+      <p className="ad-fb-message">
+        {r.event_id
+          ? <a href={`/event/${r.event_id}`} target="_blank" rel="noreferrer">{r.event_name || 'Event'}</a>
+          : (r.event_name || (r.venue_id ? 'The venue itself' : 'Deleted'))}
+        {r.venue_name && <> at {r.venue_id
+          ? <a href={`/venue/${r.venue_id}`} target="_blank" rel="noreferrer">{r.venue_name}</a>
+          : r.venue_name}</>}
+      </p>
+      {r.note && <p className="ad-fb-message">“{r.note}”</p>}
+      <p className="ad-small">
+        From {r.email ? <a href={`mailto:${r.email}?subject=${encodeURIComponent('Re: your WhatsOn? report')}`}>{r.email}</a> : 'unknown'}
+        {r.resolved_at && <> · closed {when(r.resolved_at)}</>}
+      </p>
+      {!r.resolved_at && (
+        <div className="ad-actions">
+          <button className="ad-btn ad-btn-small" disabled={busy === r.id} onClick={() => close(r)}>
+            {busy === r.id ? 'Closing…' : 'Close report'}
+          </button>
+        </div>
+      )}
     </div>
   ))
 }

@@ -1,4 +1,4 @@
-# 1.1.10 released 8 Dec 2026: iPhone-only build (no iPad), for the App Store submission (re-run 4: no macOS runner free earlier)
+# 1.1.11 released 9 Dec 2026: report events and venues, hide a venue (App Review 1.2 / 2.1)
 # Changing this file and pushing starts the iOS release build — see README.md.
 # The one line that is not a comment is the version.
-1.1.10
+1.1.11
