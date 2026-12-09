@@ -11,6 +11,7 @@ import { ensureSignedIn } from '../data/authGate.js'
 import { shareLink } from '../lib/share.js'
 import ReportHide from '../components/ReportHide.jsx'
 import TagChips from '../components/TagChips.jsx'
+import { useVenueSpecials, duringFor, kindInfo, formatWhen } from '../data/specials.js'
 import './detail-shared.css'
 import './EventDetailPage.css'
 
@@ -28,6 +29,7 @@ export default function EventDetailPage() {
   const { coords } = useUserLocation()
 
   const event = contextEvent || fetched
+  const venueSpecials = useVenueSpecials(event?.venueId)
 
   // If the event isn't in the live map context (e.g. a past event), fetch it directly
   useEffect(() => {
@@ -194,6 +196,17 @@ export default function EventDetailPage() {
             <p className="offer-text">{event.specialOffer}</p>
           </div>
         )}
+
+        {/* A venue special running when the event starts */}
+        {(() => {
+          const sp = event && duringFor(venueSpecials, event.dateKey, event.time)
+          return sp && (
+            <div className="offer-banner">
+              <span className="offer-tag">{kindInfo(sp.kind).icon} {sp.name} during this event</span>
+              <p className="offer-text">{sp.details || formatWhen(sp)}</p>
+            </div>
+          )
+        })()}
 
         {/* About */}
         <section className="detail-section">

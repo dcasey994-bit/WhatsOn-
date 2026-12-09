@@ -15,6 +15,7 @@ import { dayKeyOf, openAt, opensLate, DAYS, DAY_SHORT } from './openingHours.js'
 import { endsNextDay } from './eventTime.js'
 import { tagInfo, featureInfo } from './tags.js'
 import { getSavedVenueIds, isGoing } from './savedStore.js'
+import { kindInfo, onNowFor, duringFor } from './specials.js'
 
 export const EMPTY = Object.freeze({
   dates: null,        // null = the page's day picker | 'today' | 'tomorrow' | 'weekend' | 'week' | 'any' | 'pick'
@@ -33,6 +34,9 @@ export const EMPTY = Object.freeze({
   openLate: false,    // venue open after 23:00 (that day, for an event)
   savedVenues: false,
   hideGoing: false,
+  specialKinds: [],     // the venue has a special of one of these kinds
+  specialNow: false,    // venues: a special on right now
+  specialDuring: false, // events: a special on when the event starts
 })
 
 export const DATE_OPTIONS = [
@@ -63,7 +67,8 @@ export function useAdvanced() {
 }
 
 // The filters that apply in each view. Venues have no dates, prices or tags.
-const EVENT_ONLY = ['dates', 'weekdays', 'times', 'tags', 'price', 'entry', 'offer', 'food', 'hideGoing']
+const EVENT_ONLY = ['dates', 'weekdays', 'times', 'tags', 'price', 'entry', 'offer', 'food', 'hideGoing', 'specialDuring']
+const VENUE_ONLY = ['specialNow']
 
 function isSet(s, k) {
   const v = s[k]
@@ -75,7 +80,7 @@ function isSet(s, k) {
 export function activeCount(s, mode = 'events') {
   return Object.keys(EMPTY)
     .filter(k => k !== 'from' && k !== 'to')
-    .filter(k => mode === 'events' || !EVENT_ONLY.includes(k))
+    .filter(k => mode === 'events' ? !VENUE_ONLY.includes(k) : !EVENT_ONLY.includes(k))
     .reduce((n, k) => n + (isSet(s, k) ? (Array.isArray(s[k]) ? s[k].length : 1) : 0), 0)
 }
 
@@ -130,7 +135,11 @@ function near(lat, lng, s, coords) {
 }
 
 // What the filters say about the venue, shared by events and venues.
-function venueMatches({ type, features, address, lat, lng, venueId }, s, coords) {
+function venueMatches({ type, features, address, lat, lng, venueId }, s, coords, specials) {
+  if (s.specialKinds.length) {
+    const list = specials?.get(String(venueId)) || []
+    if (!list.some(sp => s.specialKinds.includes(sp.kind))) return false
+  }
   if (s.venueTypes.length && !s.venueTypes.includes(resolveVenueType(type))) return false
   if (s.features.length && !s.features.every(f => (features || []).includes(f))) return false
   if (s.areas.length && !s.areas.includes(areaFromAddress(address))) return false
@@ -140,7 +149,7 @@ function venueMatches({ type, features, address, lat, lng, venueId }, s, coords)
 }
 
 // `day` is the page's day picker, used when Advanced search sets no dates.
-export function matchEvent(e, s, { coords, day } = {}) {
+export function matchEvent(e, s, { coords, day, specials } = {}) {
   const dateKey = e.dateKey || todayKey()
   if (ownsDates(s)) {
     if (!inDates(dateKey, s)) return false
@@ -160,18 +169,20 @@ export function matchEvent(e, s, { coords, day } = {}) {
   if (s.food && !openAt(e.kitchenHours, dayKeyOf(dateKey), e.time)) return false
   if (s.openLate && !opensLate(e.venueHours, dayKeyOf(dateKey))) return false
   if (s.hideGoing && isGoing(e.id)) return false
+  if (s.specialDuring && !duringFor(specials?.get(String(e.venueId)), dateKey, e.time)) return false
   return venueMatches({
     type: e.venueType, features: e.features, address: e.address,
     lat: e.lat, lng: e.lng, venueId: e.venueId,
-  }, s, coords)
+  }, s, coords, specials)
 }
 
-export function matchVenue(v, s, { coords } = {}) {
+export function matchVenue(v, s, { coords, specials } = {}) {
   if (s.openLate && !opensLate(v.hours)) return false
+  if (s.specialNow && !onNowFor(specials?.get(String(v.id)))) return false
   return venueMatches({
     type: v.type, features: v.features, address: v.address,
     lat: v.lat, lng: v.lng, venueId: v.id,
-  }, s, coords)
+  }, s, coords, specials)
 }
 
 // ── The line under the button: what's on, each with its own ✕ ─────────────
@@ -205,6 +216,9 @@ export function summary(s, mode = 'events') {
   for (const f of s.features) out.push({ id: `f-${f}`, text: featureInfo(f)?.label || f, clear: { features: without(s.features, f) } })
   if (ev && s.food) out.push({ id: 'food', text: 'Kitchen open', clear: { food: false } })
   if (s.openLate) out.push({ id: 'late', text: 'Open late', clear: { openLate: false } })
+  for (const k of s.specialKinds) out.push({ id: `sk-${k}`, text: kindInfo(k).label, clear: { specialKinds: without(s.specialKinds, k) } })
+  if (ev && s.specialDuring) out.push({ id: 'spd', text: 'Special during the event', clear: { specialDuring: false } })
+  if (!ev && s.specialNow) out.push({ id: 'spn', text: 'Special on now', clear: { specialNow: false } })
   if (s.savedVenues) out.push({ id: 'saved', text: 'My saved venues', clear: { savedVenues: false } })
   if (ev && s.hideGoing) out.push({ id: 'going', text: 'Not going yet', clear: { hideGoing: false } })
   return out

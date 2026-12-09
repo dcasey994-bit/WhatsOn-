@@ -8,6 +8,8 @@ import ErrorBanner from '../components/ErrorBanner.jsx'
 import ReportHide from '../components/ReportHide.jsx'
 import OpeningHours from '../components/OpeningHours.jsx'
 import TagChips from '../components/TagChips.jsx'
+import SpecialsList from '../components/SpecialsList.jsx'
+import { useVenueSpecials } from '../data/specials.js'
 import { hasHours } from '../data/openingHours.js'
 import './detail-shared.css'
 import './VenueProfilePage.css'
@@ -19,6 +21,7 @@ export default function VenueProfilePage() {
   const [venue, setVenue] = useState(null)
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
+  const specials = useVenueSpecials(id)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -158,6 +161,13 @@ export default function VenueProfilePage() {
         {(hasHours(venue.hours) || hasHours(venue.kitchen_hours) || venue.opening_hours) && (
           <section className="detail-section">
             <OpeningHours venue={venue} />
+          </section>
+        )}
+
+        {specials.length > 0 && (
+          <section className="detail-section">
+            <h2>Food &amp; Drink Specials</h2>
+            <SpecialsList specials={specials} />
           </section>
         )}
 

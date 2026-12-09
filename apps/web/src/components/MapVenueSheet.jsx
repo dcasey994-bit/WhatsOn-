@@ -8,6 +8,7 @@ import VenueSaveButton from './VenueSaveButton.jsx'
 import MapCardHero from './MapCardHero.jsx'
 import { VENUE_ICON } from '../data/mapIcons.js'
 import { featureInfo } from '../data/tags.js'
+import { useVenueSpecials, onNowFor, kindInfo } from '../data/specials.js'
 import './map-sheet.css'
 import './map-card.css'
 
@@ -17,7 +18,9 @@ const SHOWN = 3
 // next few events.
 export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
   const navigate = useNavigate()
+  const specials = useVenueSpecials(venue?.id)
   if (!venue) return null
+  const special = onNowFor(specials)
 
   const type = resolveVenueType(venue.type) || 'Other'
   const area = areaFromAddress(venue.address)
@@ -43,8 +46,13 @@ export default function MapVenueSheet({ venue, events = [], coords, onClose }) {
         <h3 className="mc-title">{venue.name}</h3>
         {place && <p className="mc-area">{place}</p>}
 
-        {(open || kitchen || features.length > 0) && (
+        {(open || kitchen || special || features.length > 0) && (
           <div className="mc-tags">
+            {special && (
+              <span className="mc-tag is-offer">
+                {kindInfo(special.special.kind).icon} {special.special.name} on now · until {special.until}
+              </span>
+            )}
             {open && <span className={`mc-tag ${open.open ? 'is-open' : ''}`}>{statusText(open)}</span>}
             {kitchen && <span className={`mc-tag ${kitchen.open ? 'is-open' : ''}`}>🍽 {statusText(kitchen, { kitchen: true })}</span>}
             {features.map(f => <span key={f.key} className="mc-tag">{f.icon} {f.label}</span>)}

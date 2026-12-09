@@ -11,6 +11,7 @@ import { shareLink } from '../lib/share.js'
 import MapCardHero from './MapCardHero.jsx'
 import { CATEGORY_ICON } from '../data/mapIcons.js'
 import { tagInfo, featureInfo } from '../data/tags.js'
+import { useVenueSpecials, duringFor, kindInfo } from '../data/specials.js'
 import './map-sheet.css'
 import './map-card.css'
 
@@ -33,6 +34,7 @@ export default function MapEventSheet({ event, coords, onClose }) {
   const navigate = useNavigate()
   const [saved, setSaved] = useState(() => event ? isSaved(event.id) : false)
   const [copied, setCopied] = useState(false)
+  const specials = useVenueSpecials(event?.venueId)
 
   useEffect(() => {
     if (!event) return
@@ -50,6 +52,7 @@ export default function MapEventSheet({ event, coords, onClose }) {
   const distance = coords ? formatDistance(distanceKm(coords.lat, coords.lng, event.lat, event.lng)) : null
   const place = [area, distance && `${distance} away`].filter(Boolean).join(' · ')
   const food = foodOnTheDay(event)
+  const special = duringFor(specials, event.dateKey, event.time)
 
   function handleSave() {
     if (!ensureSignedIn(navigate)) return
@@ -101,6 +104,7 @@ export default function MapEventSheet({ event, coords, onClose }) {
 
         <div className="mc-tags">
           {event.specialOffer && <span className="mc-tag is-offer">🎉 {event.specialOffer}</span>}
+          {special && <span className="mc-tag is-offer">{kindInfo(special.kind).icon} {special.name} during this event</span>}
           <span className="mc-tag">{event.ticket_url ? '🎟 Tickets' : 'Walk-in'}</span>
           {food && <span className="mc-tag">🍽 {food}</span>}
           {/* What kind of event first, then the venue's — a few, not all. */}

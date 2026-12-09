@@ -172,6 +172,19 @@
   sets dates the day strip steps aside; tapping a day hands them back.
   No quick-filter chips (owner's choice). Demo venues/events are tagged for App Review.
 
+## Food & Drink Specials
+- Migration 024, `venue_specials` table: happy hours, set menus, tasting
+  clubs… kept on the **venue, not the events map** (owner's choice). Each runs
+  every week (days + times) or on one date (drops out once past); London time,
+  end ≤ start runs past midnight. Kinds in `src/data/specials.js` and the table's
+  check. **Any venue member (Events Managers too) manages them** — dashboard →
+  Food & Drink Specials (`SpecialsManager`); opening/kitchen times stay
+  Admin-only. No limit per venue.
+- Shown on the venue page (`SpecialsList`, "On now · until 19:00"), the venue
+  map card (on now), the event page and event map card ("… during this event").
+  Advanced search: kinds, "special on now" (venues), "special during the event"
+  (events); the search box matches them. All loaded once (`loadAllSpecials`, App.jsx).
+
 ## Report and hide (the stores' user-generated-content rules)
 - Migration 021. Every event and venue page ends with **Report** and **Hide
   this venue** (`ReportHide.jsx`; not on the venue's own preview, nor for its

@@ -6,6 +6,7 @@ import {
 } from '../data/advancedSearch.js'
 import { CATEGORIES } from '../data/events.js'
 import { EVENT_TAGS, VENUE_FEATURES, FEATURE_GROUPS } from '../data/tags.js'
+import { SPECIAL_KINDS } from '../data/specials.js'
 import './AdvancedSearch.css'
 
 // The button that opens Advanced search, with how many filters are on.
@@ -222,6 +223,19 @@ export default function AdvancedSearch({ mode, onClose, countFor, areas, venueTy
                 <Toggle on={d.openLate} onChange={openLate => set({ openLate })}>🌙 Open after 23:00</Toggle>
               </div>
             </Row>
+          </Section>
+
+          <Section title="Food & Drink Specials" open={open.specials} onToggle={() => toggle('specials')}
+            count={d.specialKinds.length + (ev ? (d.specialDuring ? 1 : 0) : (d.specialNow ? 1 : 0))}>
+            <Row label="Type" hint="the venue has one of these">
+              <Chips multi options={SPECIAL_KINDS.map(k => [k.key, `${k.icon} ${k.label}`])}
+                value={d.specialKinds} onChange={specialKinds => set({ specialKinds })} />
+            </Row>
+            <div className="adv-chips">
+              {ev
+                ? <Toggle on={d.specialDuring} onChange={specialDuring => set({ specialDuring })}>🍹 A special on during the event</Toggle>
+                : <Toggle on={d.specialNow} onChange={specialNow => set({ specialNow })}>🍹 A special on right now</Toggle>}
+            </div>
           </Section>
 
           <Section title="More" open={open.more} onToggle={() => toggle('more')}

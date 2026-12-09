@@ -28,6 +28,7 @@ import HoursEditor from '../components/HoursEditor.jsx'
 import OpeningHours from '../components/OpeningHours.jsx'
 import { cleanWeek, hasHours } from '../data/openingHours.js'
 import TagPicker from '../components/TagPicker.jsx'
+import SpecialsManager from '../components/SpecialsManager.jsx'
 import { VENUE_FEATURES, FEATURE_GROUPS, MAX_EVENT_TAGS, tagsForCategory, cleanTags, cleanFeatures } from '../data/tags.js'
 
 const BLANK_EVENT = {
@@ -837,6 +838,14 @@ export default function VenueManagePage() {
         <button className="vm-public-link" onClick={() => navigate(`/manage/preview/venue/${venue.id}`)}>
           See your public page ↗
         </button>
+      </div>
+
+      {/* Specials — any member, Events Managers included */}
+      <div className="vm-section">
+        <h2 className="vm-section-title">Food &amp; Drink Specials</h2>
+        <div className="vm-specials">
+          <SpecialsManager venueId={venue.id} />
+        </div>
       </div>
 
       {/* Team — admin only */}

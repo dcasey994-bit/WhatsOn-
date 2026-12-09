@@ -33,6 +33,7 @@ import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
 import { useAdvanced, matchEvent, matchVenue, ownsDates, activeCount, updateAdvanced, resetAdvanced } from '../data/advancedSearch.js'
 import { areaFromAddress } from '../lib/area.js'
 import AdvancedSearch, { AdvancedButton, AdvancedSummary } from '../components/AdvancedSearch.jsx'
+import { useSpecialsByVenue } from '../data/specials.js'
 
 const BALHAM = [51.4435, -0.1527]
 
@@ -226,6 +227,7 @@ export default function DiscoverPage() {
   const isDesktop = useIsDesktop()
   const userPinIcon = useMemo(() => makeUserPinIcon(theme), [theme])
   const adv = useAdvanced()
+  const specials = useSpecialsByVenue()
   const [advOpen, setAdvOpen] = useState(false)
   const filtering = activeCount(adv, mapMode) > 0
 
@@ -246,8 +248,8 @@ export default function DiscoverPage() {
   // chosen category and anything set in Advanced search.
   const eventsFor = useCallback(s => events.filter(e =>
     (category === 'all' || e.category === category) &&
-    matchEvent(e, s, { coords, day })
-  ), [events, category, day, coords])
+    matchEvent(e, s, { coords, day, specials })
+  ), [events, category, day, coords, specials])
   const filtered = useMemo(() => eventsFor(adv), [eventsFor, adv])
 
   // Collapse to one entry per venue. Where a venue has several events on the
@@ -277,8 +279,8 @@ export default function DiscoverPage() {
 
   const venuesFor = useCallback(s => venues
     .filter(v => venueType === 'all' || resolveVenueType(v.type) === venueType)
-    .filter(v => matchVenue(v, s, { coords })),
-    [venues, venueType, coords]
+    .filter(v => matchVenue(v, s, { coords, specials })),
+    [venues, venueType, coords, specials]
   )
   const filteredVenues = useMemo(() => venuesFor(adv), [venuesFor, adv])
 

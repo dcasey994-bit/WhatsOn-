@@ -20,6 +20,7 @@ import { useAdvanced, matchEvent, matchVenue, ownsDates, activeCount, updateAdva
 import { useUserLocation } from '../data/location.js'
 import { areaFromAddress } from '../lib/area.js'
 import AdvancedSearch, { AdvancedButton, AdvancedSummary } from '../components/AdvancedSearch.jsx'
+import { useSpecialsByVenue } from '../data/specials.js'
 
 export default function BrowsePage() {
   const events = useEvents()
@@ -38,6 +39,7 @@ export default function BrowsePage() {
   const [venuesError, setVenuesError] = useState(false)
   const [venuesLoading, setVenuesLoading] = useState(true)
   const adv = useAdvanced()
+  const specials = useSpecialsByVenue()
   const [advOpen, setAdvOpen] = useState(false)
   const { coords, request: requestLocation } = useUserLocation()
 
@@ -54,8 +56,8 @@ export default function BrowsePage() {
 
   const eventsFor = s => events.filter(e =>
     (category === 'all' || e.category === category) &&
-    matchEvent(e, s, { coords, day }) &&
-    matchesQuery(e, query)
+    matchEvent(e, s, { coords, day, specials }) &&
+    matchesQuery(e, query, specials.get(String(e.venueId)))
   )
   const filtered = eventsFor(adv)
   const sorted = [...filtered].sort((a, b) =>
@@ -71,9 +73,9 @@ export default function BrowsePage() {
 
   const venuesFor = useCallback(s => venues
     .filter(v => venueType === 'all' || resolveVenueType(v.type) === venueType)
-    .filter(v => matchVenue(v, s, { coords }))
-    .filter(v => matchesVenueQuery(v, query)),
-    [venues, venueType, query, coords]
+    .filter(v => matchVenue(v, s, { coords, specials }))
+    .filter(v => matchesVenueQuery(v, query, specials.get(String(v.id)))),
+    [venues, venueType, query, coords, specials]
   )
   const filteredVenues = useMemo(
     () => venuesFor(adv).sort((a, b) => a.name.localeCompare(b.name)),

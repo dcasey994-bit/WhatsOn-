@@ -4,6 +4,7 @@ import { getUser, getPreferredMode, initAuth, initNativeAuthBridge } from './dat
 import { homePathFor, goingOutPath, VENUE_HOME, NEW_VENUE_PATH, venuePath } from './data/appMode.js'
 import { loadSavedFromDB, loadSavedVenuesFromDB } from './data/savedStore.js'
 import { loadHiddenVenues } from './data/hiddenVenuesStore.js'
+import { loadAllSpecials } from './data/specials.js'
 import { loadGoingCounts } from './data/goingStore.js'
 import { EventsProvider } from './data/EventsContext.jsx'
 import ThemeChooser from './components/ThemeChooser.jsx'
@@ -56,6 +57,7 @@ export default function App() {
       loadGoingCounts()          // public counts — no account needed
       if (u) { loadSavedFromDB(); loadSavedVenuesFromDB() }   // personal saves need one
       loadHiddenVenues()         // signed out, this empties the list
+      loadAllSpecials()          // venues' food & drink specials (demo account sees demo ones)
     })
   }, [])
 
