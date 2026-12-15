@@ -1,0 +1,70 @@
+# Reads the App Store review status of WhatsOn? from App Store Connect, with
+# the same API key the iOS release uses. Read-only: it changes nothing.
+# Runs when release/ios-status-check changes (how Claude starts it) or from
+# Actions → "iOS review status" → Run workflow. Output: the run's Summary.
+name: iOS review status
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/live-events-map-vRHxH]
+    paths: [release/ios-status-check]
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          APP_ID: '6804190148'
+        run: |
+          pip install --quiet 'pyjwt[crypto]' requests
+          python3 - <<'EOF'
+          import os, time, jwt, requests
+          key_id = os.environ['ASC_KEY_ID'].strip()
+          issuer = os.environ['ASC_ISSUER_ID'].strip()
+          now = int(time.time())
+          token = jwt.encode(
+              {'iss': issuer, 'iat': now, 'exp': now + 600, 'aud': 'appstoreconnect-v1'},
+              os.environ['ASC_PRIVATE_KEY'], algorithm='ES256',
+              headers={'kid': key_id, 'typ': 'JWT'})
+          h = {'Authorization': f'Bearer {token}'}
+          base = 'https://api.appstoreconnect.apple.com/v1'
+          app = os.environ['APP_ID']
+          lines = ['## App Store review status', '']
+
+          r = requests.get(f'{base}/apps/{app}/appStoreVersions', headers=h,
+                           params={'limit': 10, 'include': 'build'})
+          if r.status_code != 200:
+              raise SystemExit(f'App Store Connect answered {r.status_code}: {r.text[:500]}')
+          data = r.json()
+          builds = {b['id']: b['attributes'].get('version')
+                    for b in data.get('included', []) if b['type'] == 'builds'}
+          lines += ['| Version | Status | Build | Created |', '|---|---|---|---|']
+          for v in data['data']:
+              a = v['attributes']
+              rel = (v.get('relationships', {}).get('build', {}) or {}).get('data') or {}
+              lines.append(f"| {a.get('versionString')} | {a.get('appStoreState') or a.get('appVersionState')} "
+                           f"| {builds.get(rel.get('id'), '-')} | {(a.get('createdDate') or '')[:10]} |")
+
+          r = requests.get(f'{base}/apps/{app}/reviewSubmissions', headers=h,
+                           params={'limit': 10, 'filter[platform]': 'IOS'})
+          if r.status_code == 200:
+              lines += ['', '| Submission | State | Submitted |', '|---|---|---|']
+              for s in r.json()['data']:
+                  a = s['attributes']
+                  lines.append(f"| {s['id'][:8]} | {a.get('state')} | {a.get('submittedDate') or '-'} |")
+          else:
+              lines += ['', f'(Submissions list not available: {r.status_code})']
+
+          out = '\n'.join(lines)
+          print(out)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write(out + '\n')
+          EOF
