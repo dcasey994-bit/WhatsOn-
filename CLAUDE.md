@@ -39,6 +39,9 @@
   availability (a queued job is cancelled after ~15 min — just re-run) and
   store review time. Use `[skip ci]` to push those files without
   building. See `release/README.md`.
+- **iOS review status:** changing `release/ios-status-check` and pushing runs
+  `ios-review-status.yml` (read-only, App Store Connect API key) — the version,
+  its state and build, and the review submissions, in the run's log/Summary.
 - **The iOS app is iPhone-only** (TARGETED_DEVICE_FAMILY 1, set in
   `ios-release.yml`, from 1.1.10). Never ship an iPad build: once public, iPad
   support can't be removed.
