@@ -150,6 +150,14 @@
   Cloudflare auto-configure.
 - Env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) in `.env` locally and Netlify env settings.
 
+## "Get the app" on the mobile website
+- Safari on iPhone: Apple's Smart App Banner (`apple-itunes-app` meta in
+  index.html). Other phone browsers: `AppBanner.jsx`, a strip above the page
+  with a Get button (store links in `src/lib/appStores.js`). Not in the apps,
+  on computers or the installed web app; ✕ hides it for 30 days. Android
+  stays hidden until `PLAY_PUBLIC` is true (Play production). Full-height
+  pages subtract `--app-banner-h`.
+
 ## Feedback
 - "Send feedback" (profile menu and Account settings) opens `/feedback`
   (`FeedbackPage.jsx`). The `feedback` Netlify function inserts into the

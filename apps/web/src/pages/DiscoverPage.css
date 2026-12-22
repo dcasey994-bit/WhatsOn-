@@ -1,7 +1,7 @@
 .discover-page {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: calc(100dvh - var(--app-banner-h, 0px));
   padding-bottom: var(--nav-height);
 }
 

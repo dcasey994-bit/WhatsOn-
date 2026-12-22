@@ -1,0 +1,58 @@
+.app-banner {
+  height: var(--app-banner-h, 64px);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 6px;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-banner-close {
+  width: 28px;
+  height: 40px;
+  font-size: 15px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.app-banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.app-banner-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-banner-name { font-size: 15px; font-weight: 700; }
+
+.app-banner-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-banner-get {
+  flex-shrink: 0;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0f0f14;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Computers never get it (whichStore), but a narrow desktop window should not either. */
+@media (min-width: 1024px) {
+  .app-banner { display: none; }
+}

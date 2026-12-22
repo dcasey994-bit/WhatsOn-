@@ -8,6 +8,7 @@ import { loadAllSpecials } from './data/specials.js'
 import { loadGoingCounts } from './data/goingStore.js'
 import { EventsProvider } from './data/EventsContext.jsx'
 import ThemeChooser from './components/ThemeChooser.jsx'
+import AppBanner from './components/AppBanner.jsx'
 import SignInPage from './pages/SignInPage.jsx'
 import DiscoverPage from './pages/DiscoverPage.jsx'
 import BrowsePage from './pages/BrowsePage.jsx'
@@ -80,6 +81,7 @@ export default function App() {
 
   return (
     <EventsProvider>
+      <AppBanner />
       <Routes>
         <Route path="/" element={<Navigate to={CUSTOMER_HOME} replace />} />
         <Route path="/signin" element={<SignInRoute user={user} />} />
