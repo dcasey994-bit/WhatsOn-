@@ -155,8 +155,8 @@
   index.html). Other phone browsers: `AppBanner.jsx`, a strip above the page
   with a Get button (store links in `src/lib/appStores.js`). Not in the apps,
   on computers or the installed web app; ✕ hides it for 30 days. Android
-  stays hidden until `PLAY_PUBLIC` is true (Play production). Full-height
-  pages subtract `--app-banner-h`.
+  phones get the Google Play link (`PLAY_PUBLIC`, on since Play production,
+  23 Dec 2026). Full-height pages subtract `--app-banner-h`.
 
 ## Feedback
 - "Send feedback" (profile menu and Account settings) opens `/feedback`
