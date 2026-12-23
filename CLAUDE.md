@@ -153,8 +153,11 @@
 ## "Get the app" on the mobile website
 - Safari on iPhone: Apple's Smart App Banner (`apple-itunes-app` meta in
   index.html). Other phone browsers: `AppBanner.jsx`, a strip above the page
-  with a Get button (store links in `src/lib/appStores.js`). Not in the apps,
-  on computers or the installed web app; ✕ hides it for 30 days. Android
+  with a Get button (store links in `src/lib/appStores.js`). Not in the apps
+  or on computers; ✕ hides it for 30 days. Chrome must not offer to install
+  the website itself: the manifest prefers the Play app
+  (`prefer_related_applications`, vite.config.js) and index.html cancels
+  `beforeinstallprompt`. Android
   phones get the Google Play link (`PLAY_PUBLIC`, on since Play production,
   23 Dec 2026). Full-height pages subtract `--app-banner-h`.
 

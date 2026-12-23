@@ -35,6 +35,12 @@
         document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'
       })()
     </script>
+    <!-- No automatic "install this website" pop-up from Chrome: the real apps
+         are in the stores, and AppBanner.jsx links to them. Here rather than
+         in the bundle so it is listening before the event can fire. -->
+    <script>
+      addEventListener('beforeinstallprompt', function (e) { e.preventDefault() })
+    </script>
   </head>
   <body>
     <div id="root"></div>

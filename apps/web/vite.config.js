@@ -31,6 +31,16 @@ export default defineConfig({
         theme_color: '#0f0f14',
         lang: 'en-GB',
         categories: ['events', 'entertainment', 'lifestyle'],
+        // Chrome on Android would otherwise offer to install the website as a
+        // shortcut. This sends people to the real app on Google Play instead.
+        prefer_related_applications: true,
+        related_applications: [
+          {
+            platform: 'play',
+            id: 'uk.whatsonapp.app',
+            url: 'https://play.google.com/store/apps/details?id=uk.whatsonapp.app',
+          },
+        ],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

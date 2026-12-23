@@ -7,16 +7,15 @@ import './AppBanner.css'
 
 // "Get the app" strip at the top of the website on phones. Safari on iPhone
 // gets Apple's own Smart App Banner instead (the apple-itunes-app meta tag in
-// index.html), so this one stays out of its way there. Never in the apps,
-// never on a computer, never in the installed web app, and closing it keeps
-// it away for 30 days.
+// index.html), so this one stays out of its way there. Never in the apps
+// or on a computer; closing it keeps it away for 30 days. It does show in the
+// website shortcut some Android phones installed, to move them to the app.
 const DISMISS_KEY = 'whatson_app_banner_closed'
 const DISMISS_DAYS = 30
 const NOT_HERE = ['/privacy', '/terms', '/reset-password', '/delete-account']
 
 function whichStore() {
   if (isNative() || typeof navigator === 'undefined') return null
-  if (window.matchMedia?.('(display-mode: standalone)').matches) return null
   const ua = navigator.userAgent
   const iphone = /iPhone|iPod/.test(ua)
   if (iphone) {
@@ -69,7 +68,7 @@ export default function AppBanner() {
           Free on {apple ? 'the App Store' : 'Google Play'}
         </span>
       </div>
-      <a className="app-banner-get" href={apple ? APP_STORE_URL : PLAY_URL} target="_blank" rel="noopener">
+      <a className="app-banner-get" href={apple ? APP_STORE_URL : PLAY_URL} rel="noopener">
         Get
       </a>
     </div>
