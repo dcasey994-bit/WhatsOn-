@@ -3,7 +3,7 @@
 Status: built 24 Dec 2026 and on the website; in the apps from iOS 1.1.13 and
 Android 1.1.12, once the store forms are updated.
 
-## Approach: anonymous counts, no pop-up
+## Approach: anonymous counts, with an Accept / Decline pop-up (since 25 Dec 2026)
 - PostHog Cloud **EU**, cookieless format, sent by our own small sender rather
   than `posthog-js` (128 KB, and it adds page addresses to every event): nothing
   stored on the device; PostHog tells visits apart with a hash made on its
@@ -31,7 +31,7 @@ Not counted: demo venues/accounts, /admin, a venue's own team, previews.
    anywhere but whatsonapp.uk and the apps.
 2. Calls at the ten places above.
 3. "Share anonymous usage statistics" switch: Account settings and the public
-   Privacy page. A one-time notice (`AnalyticsNotice`) comes first.
+   Privacy page. `PrivacyPrompt` asks first; only Accept sends.
 4. Privacy page: PostHog, what, why, EU, how to switch off, new date.
 5. Update the "no analytics" lines: play-listing.md, app-review-reply.md,
    App Review Notes.

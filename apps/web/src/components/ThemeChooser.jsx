@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { hasChosenTheme, setTheme } from '../data/themeStore.js'
-import AnalyticsNotice from './AnalyticsNotice.jsx'
+import PrivacyPrompt from './PrivacyPrompt.jsx'
 import Wordmark from './Wordmark.jsx'
 import './ThemeChooser.css'
 
@@ -17,8 +17,8 @@ export default function ThemeChooser() {
   const [open, setOpen] = useState(() => !hasChosenTheme())
 
   if (NOT_HERE.includes(location.pathname)) return null
-  // One thing at a time: the note about usage counts waits for this.
-  if (!open) return <AnalyticsNotice />
+  // One thing at a time: the privacy pop-up waits for this.
+  if (!open) return <PrivacyPrompt />
 
   function choose(theme) {
     setTheme(theme)

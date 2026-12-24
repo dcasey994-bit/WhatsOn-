@@ -168,8 +168,9 @@
   event is dropped. Plan and list: `docs/posthog-plan.md`.
 - **Never send** email, name, user id, location, page addresses or anything
   typed. A new action or property means checking the Privacy page and both
-  stores' privacy forms. No retention by design (owner's default: no consent pop-up).
-- `AnalyticsNotice` says so once; nothing is sent before it has shown. Off
+  stores' privacy forms. No week-to-week retention: the format has no lasting id.
+- **Opt-in** (owner's choice: look like other websites): `PrivacyPrompt`,
+  Accept / Decline with equal weight; nothing is sent without Accept. On/off
   switch (`UsageStatsSwitch`): Account settings and /privacy. Only whatsonapp.uk
   and the apps send; demo accounts and a venue's own team are not counted.
 

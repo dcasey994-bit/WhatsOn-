@@ -17,45 +17,35 @@ const KEY = 'phc_m77KRdmX9u8LNPgZaGT7mgnWs9NKfUi2mYfhi27rpkM6'
 const ENDPOINT = 'https://eu.i.posthog.com/e/'
 const HOST = 'whatsonapp.uk'
 
-const LS_OFF = 'whatson_usage_off'
-const LS_TOLD = 'whatson_usage_told'
+const LS_CHOICE = 'whatson_usage_choice'
+const LS_OLD_OFF = 'whatson_usage_off'   // switched off before the pop-up asked
 
 const read = k => { try { return localStorage.getItem(k) } catch { return null } }
 const write = (k, v) => {
-  try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* private mode */ }
+  try { localStorage.setItem(k, v) } catch { /* private mode */ }
 }
 
-// ── The switch ─────────────────────────────────────────────────────────────
+// ── The choice ─────────────────────────────────────────────────────────────
 
-let off = read(LS_OFF) === '1'
-let told = read(LS_TOLD) === '1'      // the notice has been on screen
+// 'on' | 'off' | null = not asked yet (PrivacyPrompt). Only 'on' sends.
+let choice = read(LS_CHOICE)
+if (choice !== 'on' && choice !== 'off') choice = read(LS_OLD_OFF) === '1' ? 'off' : null
 let demo = false                      // a demo account, e.g. an app reviewer
 const ownVenues = new Set()           // the person's own venues: not customers
-let waiting = []                      // until the notice has been shown
+let waiting = []                      // in memory, sent only if they accept
 const listeners = new Set()
 
-export const usageStatsOn = () => !off
-export const wasTold = () => told
-
 export function setUsageStats(on) {
-  off = !on
-  write(LS_OFF, on ? null : '1')
-  if (off) waiting = []
+  choice = on ? 'on' : 'off'
+  write(LS_CHOICE, choice)
+  const queued = waiting
+  waiting = []
+  if (on) queued.forEach(([name, props]) => track(name, props))
   listeners.forEach(fn => fn())
 }
 
-export function useUsageStats() {
-  return useSyncExternalStore(fn => { listeners.add(fn); return () => listeners.delete(fn) }, usageStatsOn)
-}
-
-// Nothing is sent before people have been told (AnalyticsNotice).
-export function markTold() {
-  if (told) return
-  told = true
-  write(LS_TOLD, '1')
-  const queued = waiting
-  waiting = []
-  queued.forEach(([name, props]) => track(name, props))
+export function useUsageChoice() {
+  return useSyncExternalStore(fn => { listeners.add(fn); return () => listeners.delete(fn) }, () => choice)
 }
 
 export function markDemo() { demo = true; waiting = [] }
@@ -79,9 +69,9 @@ const live = () => isNative() || window.location.hostname === HOST
 
 // Never throws and never waits: a missed count is not worth a problem on screen.
 export function track(name, props = {}) {
-  if (off || demo || !live()) return
+  if (choice === 'off' || demo || !live()) return
   if (props.venue_id && ownVenues.has(String(props.venue_id))) return
-  if (!told) { if (waiting.length < 20) waiting.push([name, props]); return }
+  if (!choice) { if (waiting.length < 20) waiting.push([name, props]); return }
   send(name, props).catch(() => {})
 }
 
@@ -101,7 +91,7 @@ async function send(name, props) {
     $process_person_profile: false,
     $geoip_disable: true,
   }
-  if (off) return
+  if (choice !== 'on') return
   await fetch(ENDPOINT, {
     method: 'POST',
     keepalive: true,

@@ -78,7 +78,7 @@ export default function PrivacyPage() {
         <section>
           <h2>Anonymous usage statistics</h2>
           <p>
-            We count what people do in WhatsOn?, so we can see what is useful and
+            If you accept, we count what people do in WhatsOn?, so we can see what is useful and
             improve it: opening the app, viewing an event or venue, searching,
             using a filter, saving, going, signing up, registering a venue and
             tapping "Get the app". With each we send the event, venue or filter
@@ -94,9 +94,9 @@ export default function PrivacyPage() {
             from day to day. We do not use this for advertising.
           </p>
           <p>
-            Our legal basis is our legitimate interest in improving the service.
-            You can turn it off here at any time, and nothing more is sent. We
-            remember that choice on this device.
+            We only do this with your consent. Nothing is counted unless you tap
+            Accept or turn it on here, and you can turn it off here at any time.
+            We remember your choice on this device.
           </p>
           <UsageStatsSwitch />
         </section>

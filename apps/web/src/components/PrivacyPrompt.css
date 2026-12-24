@@ -1,0 +1,30 @@
+.pp-card {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + 12px);
+  transform: translateX(-50%);
+  z-index: 900;
+  width: calc(100% - 24px);
+  max-width: 406px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.pp-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--text-h); }
+.pp-text { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: var(--text); }
+.pp-link { padding: 0; font-size: inherit; text-decoration: underline; }
+.pp-actions { display: flex; gap: 10px; }
+.pp-btn {
+  flex: 1;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #0f0f14;
+}
+@media (min-width: 1024px) {
+  .pp-card { left: auto; right: 24px; bottom: 24px; transform: none; }
+}
