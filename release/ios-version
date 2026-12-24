@@ -1,4 +1,4 @@
-# 1.1.12 released 9 Dec 2026: map cards and opening times, tags and Advanced search, Food & Drink Specials, Food & Drink category, portrait photos, tap to view photos
+# 1.1.13 released 24 Dec 2026: privacy pop-up and anonymous usage statistics (PostHog), no banner on map cards without a photo, new Advanced search icon; and everything in 1.1.12, which was never submitted
 # Changing this file and pushing starts the iOS release build — see README.md.
 # The one line that is not a comment is the version.
-1.1.12
+1.1.13
