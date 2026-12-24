@@ -161,6 +161,18 @@
   phones get the Google Play link (`PLAY_PUBLIC`, on since Play production,
   23 Dec 2026). Full-height pages subtract `--app-banner-h`.
 
+## Usage statistics (PostHog)
+- `src/lib/analytics.js`, `track(name, props)`: ten anonymous actions sent to
+  PostHog **EU** (project 417049) in its cookieless format, by hand, not with
+  posthog-js. Needs "cookieless tracking" on in the PostHog project or every
+  event is dropped. Plan and list: `docs/posthog-plan.md`.
+- **Never send** email, name, user id, location, page addresses or anything
+  typed. A new action or property means checking the Privacy page and both
+  stores' privacy forms. No retention by design (owner's default: no consent pop-up).
+- `AnalyticsNotice` says so once; nothing is sent before it has shown. Off
+  switch (`UsageStatsSwitch`): Account settings and /privacy. Only whatsonapp.uk
+  and the apps send; demo accounts and a venue's own team are not counted.
+
 ## Feedback
 - "Send feedback" (profile menu and Account settings) opens `/feedback`
   (`FeedbackPage.jsx`). The `feedback` Netlify function inserts into the

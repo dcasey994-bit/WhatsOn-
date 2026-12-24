@@ -21,6 +21,7 @@ import { TILE_URLS, TILE_ATTRIBUTION } from '../lib/mapTiles.js'
 import { useIsDesktop } from '../lib/useIsDesktop.js'
 import Header from '../components/Header.jsx'
 import ViewToggle from '../components/ViewToggle.jsx'
+import { track } from '../lib/analytics.js'
 import CategoryFilter from '../components/CategoryFilter.jsx'
 import VenueTypeFilter from '../components/VenueTypeFilter.jsx'
 import DayStrip from '../components/DayStrip.jsx'
@@ -336,6 +337,7 @@ export default function DiscoverPage() {
 
   function handleCategoryChange(cat) {
     setCategory(cat)
+    if (cat !== 'all') track('filter_used', { filter: 'category', value: cat })
     setSelected(null)
     setSelectedGroup(null)
   }
@@ -384,7 +386,10 @@ export default function DiscoverPage() {
         <VenueTypeFilter
           types={venueTypesPresent}
           active={venueType}
-          onChange={t => { setVenueType(t); setSelectedVenue(null) }}
+          onChange={t => {
+            setVenueType(t); setSelectedVenue(null)
+            if (t !== 'all') track('filter_used', { filter: 'venue_type', value: t })
+          }}
           leading={<AdvancedButton state={adv} mode="venues" onClick={() => setAdvOpen(true)} />}
         />
       )}

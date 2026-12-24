@@ -11,6 +11,7 @@ import TagChips from '../components/TagChips.jsx'
 import ImageViewer from '../components/ImageViewer.jsx'
 import SpecialsList from '../components/SpecialsList.jsx'
 import { useVenueSpecials } from '../data/specials.js'
+import { track } from '../lib/analytics.js'
 import { hasHours } from '../data/openingHours.js'
 import './detail-shared.css'
 import './VenueProfilePage.css'
@@ -24,6 +25,7 @@ export default function VenueProfilePage() {
   const [loading, setLoading] = useState(true)
   const [viewing, setViewing] = useState(false)   // the cover, full screen
   const specials = useVenueSpecials(id)
+  const isPreview = pathname.startsWith('/manage/preview')
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -36,6 +38,7 @@ export default function VenueProfilePage() {
         if (!active) return
         setVenue(v)
         setEvents(evs)
+        if (v && !v.is_demo && !isPreview) track('venue_viewed', { venue_id: v.id, venue_type: v.type })
         setLoading(false)
       })
       .catch(() => {
@@ -44,7 +47,7 @@ export default function VenueProfilePage() {
         setLoading(false)
       })
     return () => { active = false }
-  }, [id, attempt])
+  }, [id, attempt, isPreview])
 
   if (loading) {
     return (

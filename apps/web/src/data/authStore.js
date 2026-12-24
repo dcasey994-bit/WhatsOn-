@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase.js'
 import { isNative, isIOS, authRedirectUrl, emailRedirectUrl } from '../lib/platform.js'
 import { makeNonce } from '../lib/nonce.js'
 import { hasNativeGoogle, nativeGoogleIdToken } from '../lib/nativeGoogle.js'
+import { track } from '../lib/analytics.js'
 
 let listeners = []
 
@@ -152,6 +153,8 @@ export async function signUpWithEmail(email, password) {
     },
   })
   if (error) throw error
+  // An address that already has an account comes back with no identities.
+  if (data.user?.identities?.length) track('signed_up', { method: 'email' })
   // If email confirmation is required, there's a user but no session yet
   return !data.session
 }
@@ -175,6 +178,18 @@ export async function requestPasswordReset(email) {
 export async function verifyPasswordResetToken(tokenHash) {
   const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
   if (error) throw error
+}
+
+// Google and Apple make no difference between signing up and signing in, so a
+// new account is one created in the last two minutes. Email ones are counted
+// when the form is sent.
+let countedAccount = null
+function countNewSocialAccount(user) {
+  const method = user.app_metadata?.provider
+  if (!method || method === 'email' || countedAccount === user.id) return
+  if (Date.now() - new Date(user.created_at).getTime() > 2 * 60 * 1000) return
+  countedAccount = user.id
+  track('signed_up', { method })
 }
 
 export async function setNewPassword(password) {
@@ -308,8 +323,9 @@ export function initAuth(onUser) {
     onUser(getUser())
   })
 
-  const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+  const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
+      if (event === 'SIGNED_IN') countNewSocialAccount(session.user)
       const existing = getUser()
       storeUser(session.user, existing?.role || 'customer')
     } else {

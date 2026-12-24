@@ -14,7 +14,7 @@ Information, never in this file (the repo is public).
 
 3. Browsing needs no account. To save events or use the venue side, sign in with the demo account in Sign-In Information (it sees sample venues). Venue side: initials (top right) → Mode → My venue. Report and Hide this venue are at the bottom of every event and venue page; hidden venues are listed in Account settings. Delete account: initials → Account settings → Delete my account.
 
-4. Supabase (database, sign-in, photos), Sign in with Apple, Google Sign-In, CARTO/OpenStreetMap (maps), Netlify (website, emails to our team), Resend (account emails). No payments, ads, analytics or AI.
+4. Supabase (database, sign-in, photos), Sign in with Apple, Google Sign-In, CARTO/OpenStreetMap (maps), Netlify (website, emails to our team), Resend (account emails). PostHog (anonymous usage counts, from 1.1.13). No payments, ads or AI.
 
 5. Works the same in all regions.
 

@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics.js'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -116,6 +117,14 @@ export default function AdvancedSearch({ mode, onClose, countFor, areas, venueTy
 
   function apply() {
     setAdvanced(d)
+    // Which filters, and the choices from our own lists.
+    const used = Object.keys(EMPTY).filter(k => Array.isArray(d[k]) ? d[k].length : d[k])
+    if (used.length) {
+      track('filter_used', {
+        filter: 'advanced', used, view: mode, found: count > 0,
+        tags: d.tags, features: d.features, areas: d.areas, specials: d.specialKinds,
+      })
+    }
     onClose()
   }
 

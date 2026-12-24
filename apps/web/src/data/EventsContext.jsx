@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { isNative } from '../lib/platform.js'
+import { markDemo } from '../lib/analytics.js'
 import { fetchUpcomingEvents, dbEventToLocal, EVENT_SELECT } from './eventsStore.js'
 import { useHiddenVenueIds } from './hiddenVenuesStore.js'
 
@@ -30,7 +31,10 @@ export function EventsProvider({ children }) {
     const silent = opts?.silent === true
     if (!silent) setLoading(true)
     try {
-      setEvents(await fetchUpcomingEvents())
+      const loaded = await fetchUpcomingEvents()
+      // Only demo accounts (app reviewers) are shown demo venues' events.
+      if (loaded.some(e => e.isDemo)) markDemo()
+      setEvents(loaded)
       setError(false)
     } catch {
       setError(true)

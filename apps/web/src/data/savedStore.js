@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase.js'
 import { getUser } from './authStore.js'
 import { bumpGoingCount } from './goingStore.js'
+import { track } from '../lib/analytics.js'
 
 const LS_SAVED = 'whatson_saved'
 const LS_GOING = 'whatson_going'
@@ -31,6 +32,7 @@ export async function toggleSaved(id) {
     if (user) await supabase.from('saved_events').delete().match({ user_id: user.id, event_id: id })
   } else {
     set.add(id)
+    track('event_saved', { event_id: id })
     if (user) await supabase.from('saved_events').upsert(
       { user_id: user.id, event_id: id },
       { onConflict: 'user_id,event_id' }
@@ -116,6 +118,7 @@ export async function toggleGoing(id) {
   } else {
     set.add(id)
     bumpGoingCount(id, +1)
+    track('event_going', { event_id: id })
     if (user) await supabase.from('going_events').upsert(
       { user_id: user.id, event_id: id },
       { onConflict: 'user_id,event_id' }

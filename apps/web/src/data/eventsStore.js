@@ -1,3 +1,4 @@
+import { track, markOwnVenue, markDemo } from '../lib/analytics.js'
 import { supabase } from '../lib/supabase.js'
 import { getUser } from './authStore.js'
 import { isNative } from '../lib/platform.js'
@@ -51,7 +52,7 @@ export function normalizeWebsite(url) {
 
 // Events with the venue fields the app shows and filters on: its photo and
 // times (map card), type and features (Advanced search).
-export const EVENT_SELECT = '*, venues(name, address, lat, lng, cover_image_url, cover_shape, hours, kitchen_hours, type, features)'
+export const EVENT_SELECT = '*, venues(name, address, lat, lng, cover_image_url, cover_shape, hours, kitchen_hours, type, features, is_demo)'
 
 // Convert a DB event row (with joined venue) to the shape the UI expects
 export function dbEventToLocal(row) {
@@ -93,6 +94,7 @@ export function dbEventToLocal(row) {
     // the event's own list if the venue set one for it, else the venue's.
     tags: row.tags || [],
     features: row.features ?? row.venues?.features ?? [],
+    isDemo: Boolean(row.venues?.is_demo),
     fromDB: true,
   }
 }
@@ -185,6 +187,7 @@ export async function fetchVenueById(venueId) {
       : Promise.resolve({ data: null }),
   ])
   if (!venueRes.data) return null
+  if (memberRes.data) markOwnVenue(venueId)
   return { ...venueRes.data, memberRole: memberRes.data?.role || null }
 }
 
@@ -226,9 +229,11 @@ export async function fetchMyVenues() {
   // The embed is null when the venue row can't be read — deleted, or hidden by
   // RLS. Without this guard those become objects with no venue fields, which
   // getSubscriptionState() reports as 'archived', rendering blank ghost cards.
-  return (data || [])
+  const mine = (data || [])
     .filter(row => row.venues)
     .map(row => ({ ...row.venues, memberRole: row.role }))
+  mine.forEach(v => { markOwnVenue(v.id); if (v.is_demo) markDemo() })
+  return mine
 }
 
 export async function registerVenue(fields) {
@@ -243,6 +248,8 @@ export async function registerVenue(fields) {
     .select()
     .single()
   if (error) throw error
+  // Before it is marked as their own, which would stop it being counted.
+  if (!venue.is_demo) track('venue_registered', { venue_type: venue.type })
   return venue
 }
 

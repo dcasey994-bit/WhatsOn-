@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isNative } from '../lib/platform.js'
 import { APP_STORE_URL, PLAY_URL, PLAY_PUBLIC } from '../lib/appStores.js'
+import { track } from '../lib/analytics.js'
 import Wordmark from './Wordmark.jsx'
 import './AppBanner.css'
 
@@ -68,7 +69,7 @@ export default function AppBanner() {
           Free on {apple ? 'the App Store' : 'Google Play'}
         </span>
       </div>
-      <a className="app-banner-get" href={apple ? APP_STORE_URL : PLAY_URL} rel="noopener">
+      <a className="app-banner-get" href={apple ? APP_STORE_URL : PLAY_URL} rel="noopener" onClick={() => track('get_app_tapped', { store })}>
         Get
       </a>
     </div>

@@ -1,9 +1,11 @@
 # PostHog: plan for the next app release (iOS 1.1.13, Android 1.1.12)
 
-Status: planned 24 Dec 2026, not built.
+Status: built 24 Dec 2026 and on the website; in the apps from iOS 1.1.13 and
+Android 1.1.12, once the store forms are updated.
 
 ## Approach: anonymous counts, no pop-up
-- PostHog Cloud **EU**, `posthog-js`, `cookieless_mode: 'always'`: nothing
+- PostHog Cloud **EU**, cookieless format, sent by our own small sender rather
+  than `posthog-js` (128 KB, and it adds page addresses to every event): nothing
   stored on the device; PostHog tells visits apart with a hash made on its
   servers. Never call `identify()`.
 - Why: the UK statistics exception (PECR, since Feb 2026) covers aggregate use
@@ -25,12 +27,11 @@ Autocapture, automatic page views, session replay, surveys and heatmaps off.
 Not counted: demo venues/accounts, /admin, a venue's own team, previews.
 
 ## Build
-1. `src/lib/analytics.js`: `track()`; lazy-loads PostHog after first paint;
-   does nothing without a key, when switched off, or in development.
+1. `src/lib/analytics.js`: `track()`; does nothing when switched off or
+   anywhere but whatsonapp.uk and the apps.
 2. Calls at the ten places above.
 3. "Share anonymous usage statistics" switch: Account settings and the public
-   Privacy page. In 'always' mode PostHog ignores opt_out_capturing(), so our
-   own switch must stop us calling it at all.
+   Privacy page. A one-time notice (`AnalyticsNotice`) comes first.
 4. Privacy page: PostHog, what, why, EU, how to switch off, new date.
 5. Update the "no analytics" lines: play-listing.md, app-review-reply.md,
    App Review Notes.

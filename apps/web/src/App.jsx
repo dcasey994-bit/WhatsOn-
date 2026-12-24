@@ -7,6 +7,7 @@ import { loadHiddenVenues } from './data/hiddenVenuesStore.js'
 import { loadAllSpecials } from './data/specials.js'
 import { loadGoingCounts } from './data/goingStore.js'
 import { EventsProvider } from './data/EventsContext.jsx'
+import { track } from './lib/analytics.js'
 import ThemeChooser from './components/ThemeChooser.jsx'
 import AppBanner from './components/AppBanner.jsx'
 import SignInPage from './pages/SignInPage.jsx'
@@ -61,6 +62,8 @@ export default function App() {
       loadAllSpecials()          // venues' food & drink specials (demo account sees demo ones)
     })
   }, [])
+
+  useEffect(() => { track('app_opened') }, [])
 
   // Native only: catches the deep link Google sends us back on after OAuth.
   useEffect(() => {

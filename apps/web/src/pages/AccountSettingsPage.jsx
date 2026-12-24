@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { getUser, getPreferredMode, setPreferredMode, signOut, deleteAccount } from '../data/authStore.js'
 import { clearLocalSaves } from '../data/savedStore.js'
 import { getTheme, setTheme } from '../data/themeStore.js'
+import UsageStatsSwitch from '../components/UsageStatsSwitch.jsx'
 import Header from '../components/Header.jsx'
 import { getAppVersionLabel } from '../lib/appVersion.js'
 import { fetchHiddenVenueList, unhideVenue, useHiddenVenueIds } from '../data/hiddenVenuesStore.js'
@@ -132,6 +133,13 @@ export default function AccountSettingsPage() {
               🏠 My Venue
             </button>
           </div>
+        </section>
+
+        {/* Privacy */}
+        <section className="settings-section">
+          <h2 className="settings-section-title">Anonymous usage statistics</h2>
+          <p className="settings-hint">Counts what gets used, so we know what to improve. Never your name, email, location or what you type.</p>
+          <UsageStatsSwitch />
         </section>
 
         <HiddenVenues />

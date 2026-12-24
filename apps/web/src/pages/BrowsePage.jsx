@@ -20,6 +20,7 @@ import { useAdvanced, matchEvent, matchVenue, ownsDates, activeCount, updateAdva
 import { useUserLocation } from '../data/location.js'
 import { areaFromAddress } from '../lib/area.js'
 import AdvancedSearch, { AdvancedButton, AdvancedSummary } from '../components/AdvancedSearch.jsx'
+import { track } from '../lib/analytics.js'
 import { useSpecialsByVenue } from '../data/specials.js'
 
 export default function BrowsePage() {
@@ -109,6 +110,17 @@ export default function BrowsePage() {
 
   const showingVenues = mode === 'venues'
   const count = showingVenues ? filteredVenues.length : filtered.length
+
+  // That somebody searched and whether it found anything, never what they
+  // typed. Waits until they stop typing.
+  const searching = query.trim().length > 1 && !eventsLoading && !(showingVenues && venuesLoading)
+  const found = count > 0
+  useEffect(() => {
+    if (!searching) return
+    const t = setTimeout(() => track('search_used', { view: mode, found }), 1500)
+    return () => clearTimeout(t)
+  }, [searching, query, found, mode])
+
   const noun = showingVenues
     ? (count === 1 ? 'venue' : 'venues')
     : (count === 1 ? 'event' : 'events')
@@ -130,11 +142,11 @@ export default function BrowsePage() {
       </div>
 
       {showingVenues ? (
-        <VenueTypeFilter types={venueTypesPresent} active={venueType} onChange={setVenueType} />
+        <VenueTypeFilter types={venueTypesPresent} active={venueType} onChange={t => { setVenueType(t); if (t !== 'all') track('filter_used', { filter: 'venue_type', value: t }) }} />
       ) : (
         <>
           <DayStrip active={ownsDates(adv) ? null : day} onChange={pickDay} />
-          <CategoryFilter active={category} onChange={setCategory} />
+          <CategoryFilter active={category} onChange={c => { setCategory(c); if (c !== 'all') track('filter_used', { filter: 'category', value: c }) }} />
         </>
       )}
       <AdvancedSummary state={adv} mode={mode} />

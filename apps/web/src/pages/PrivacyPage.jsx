@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import UsageStatsSwitch from '../components/UsageStatsSwitch.jsx'
 import './LegalPage.css'
 
 // Google Play requires a reachable privacy policy for any app that collects
@@ -11,7 +12,7 @@ export default function PrivacyPage() {
       <div className="legal-head">
         <button className="legal-back" onClick={() => navigate(-1)}>← Back</button>
         <h1>Privacy Policy</h1>
-        <p className="legal-updated">Last updated: August 2026</p>
+        <p className="legal-updated">Last updated: December 2026</p>
       </div>
 
       <div className="legal-body">
@@ -63,6 +64,7 @@ export default function PrivacyPage() {
           <h2>Who else is involved</h2>
           <ul>
             <li><strong>Supabase</strong> — hosts our database and handles sign-in</li>
+            <li><strong>PostHog</strong> — counts anonymous usage (EU servers)</li>
             <li><strong>Netlify</strong> — hosts the app</li>
             <li><strong>Stripe</strong> — processes venue subscription payments</li>
             <li><strong>CARTO</strong> and <strong>OpenStreetMap</strong> — supply map tiles</li>
@@ -71,6 +73,32 @@ export default function PrivacyPage() {
           <p>
             Google or Apple is also involved if you choose to sign in with that account.
           </p>
+        </section>
+
+        <section>
+          <h2>Anonymous usage statistics</h2>
+          <p>
+            We count what people do in WhatsOn?, so we can see what is useful and
+            improve it: opening the app, viewing an event or venue, searching,
+            using a filter, saving, going, signing up, registering a venue and
+            tapping "Get the app". With each we send the event, venue or filter
+            involved, whether it was the website or an app, the app version and
+            your browser type.
+          </p>
+          <p>
+            We never send your name, email, account, location or the words you
+            type, and we put no tracking cookie or identifier on your device.
+            <strong> PostHog</strong> does the counting for us on servers in the
+            EU. It uses your IP address and browser type to make a code that
+            changes every day, so a visit is counted once without following you
+            from day to day. We do not use this for advertising.
+          </p>
+          <p>
+            Our legal basis is our legitimate interest in improving the service.
+            You can turn it off here at any time, and nothing more is sent. We
+            remember that choice on this device.
+          </p>
+          <UsageStatsSwitch />
         </section>
 
         <section>

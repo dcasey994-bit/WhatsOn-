@@ -7,6 +7,7 @@ import { useEvent } from '../data/EventsContext.jsx'
 import { fetchEventById, recordEventView } from '../data/eventsStore.js'
 import { isSaved, toggleSaved, isGoing, toggleGoing, subscribe } from '../data/savedStore.js'
 import { useUserLocation, distanceKm, formatDistance } from '../data/location.js'
+import { track } from '../lib/analytics.js'
 import { ensureSignedIn } from '../data/authGate.js'
 import { shareLink } from '../lib/share.js'
 import ReportHide from '../components/ReportHide.jsx'
@@ -56,6 +57,12 @@ export default function EventDetailPage() {
   useEffect(() => {
     if (!isPreview) recordEventView(id)
   }, [id, isPreview])
+  const counted = event && !isPreview && !event.isDemo
+  useEffect(() => {
+    if (counted) track('event_viewed', { event_id: id, venue_id: event.venueId, category: event.category })
+    // Once per event opened, not again when its details refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, counted])
 
   useEffect(() => {
     return subscribe(() => {
