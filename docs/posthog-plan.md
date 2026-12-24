@@ -1,0 +1,50 @@
+# PostHog: plan for the next app release (iOS 1.1.13, Android 1.1.12)
+
+Status: planned 24 Dec 2026, not built.
+
+## Approach: anonymous counts, no pop-up
+- PostHog Cloud **EU**, `posthog-js`, `cookieless_mode: 'always'`: nothing
+  stored on the device; PostHog tells visits apart with a hash made on its
+  servers. Never call `identify()`.
+- Why: the UK statistics exception (PECR, since Feb 2026) covers aggregate use
+  of the service, not following individuals; the provider may only use the
+  data for us; people must be told and be able to object simply and for free.
+- Cost of this: no week-to-week retention. Signed-in return visits would need
+  another source; following everyone else needs a consent pop-up (`on_reject`).
+- Turn off PostHog's "AI training on anonymized data"; sign the DPA.
+
+## What is sent
+app_opened, event_viewed, venue_viewed, search_used (had results or not),
+filter_used, event_saved, event_going, signed_up, get_app_tapped,
+venue_registered. Properties: platform, app version, category, venue/event id
+(public), filter keys.
+
+Never sent: email, name, user id, location, typed search words, form contents.
+Autocapture, automatic page views, session replay, surveys and heatmaps off.
+**Strip URLs** ($current_url, $referrer, …): the reset-password link carries a token.
+Not counted: demo venues/accounts, /admin, a venue's own team, previews.
+
+## Build
+1. `src/lib/analytics.js`: `track()`; lazy-loads PostHog after first paint;
+   does nothing without a key, when switched off, or in development.
+2. Calls at the ten places above.
+3. "Share anonymous usage statistics" switch: Account settings and the public
+   Privacy page. In 'always' mode PostHog ignores opt_out_capturing(), so our
+   own switch must stop us calling it at all.
+4. Privacy page: PostHog, what, why, EU, how to switch off, new date.
+5. Update the "no analytics" lines: play-listing.md, app-review-reply.md,
+   App Review Notes.
+6. Tests: switch off = zero requests; no URL/token/email in any payload; app
+   works when PostHog is blocked or offline.
+
+## Verify while building
+- Cookieless mode works inside the apps (Capacitor WebView), and any project
+  setting it needs.
+- DPA wording against the ICO's third-party condition.
+
+## Order
+1. Website first; check figures for 2–3 days.
+2. Store forms: Apple App Privacy → Usage Data → Product Interaction,
+   Analytics, not linked, no tracking. Play Data safety → App activity → App
+   interactions, collected, optional, Analytics.
+3. Release both apps.
