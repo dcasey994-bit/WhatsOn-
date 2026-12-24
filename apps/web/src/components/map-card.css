@@ -26,15 +26,9 @@
   flex-shrink: 0;
 }
 
-.mc-hero.is-banner {
-  aspect-ratio: 16 / 6;
-}
-
 /* Short phones: a flatter picture, so the buttons stay on screen */
 @media (max-height: 760px) {
   .mc-hero { aspect-ratio: 5 / 2; }
-  .mc-hero.is-banner { aspect-ratio: 4 / 1; }
-  .mc-hero-icon { font-size: 40px; }
   .mc-body { padding-top: 12px; }
 }
 
@@ -51,11 +45,6 @@
 
 .mc-hero.has-image .mc-grab {
   background: rgba(255, 255, 255, 0.85);
-}
-
-.mc-hero-icon {
-  font-size: 54px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
 }
 
 .mc-close {
@@ -334,11 +323,12 @@
 .mc-hero .mc-close,
 .mc-hero .mc-badge { z-index: 1; }
 
-/* Portrait image: a slim bar on top, the poster beside the title */
+/* No photo, or a portrait one (the poster goes beside the title) */
 .mc-hero.is-slim {
   aspect-ratio: auto;
   height: 58px;
 }
+.mc-hero.is-slim + .mc-body { padding-top: 6px; }
 .mc-hero.is-slim .mc-badge { bottom: auto; top: 18px; }
 .mc-hero.is-slim .mc-close { top: 11px; }
 

@@ -1,12 +1,11 @@
-// The picture across the top of a map card: the event's or venue's photo, or
-// — most events have none yet — a soft banner in the category's colour with
-// its icon, so the card never shows an empty box.
+// The picture across the top of a map card: the event's or venue's photo. With
+// no photo there is no banner, only a slim bar with the badge and ✕.
 //
-// A portrait image (a poster) would cover the map, so with `portrait` this is
-// only a slim bar (badge and ✕) and the card shows the poster at the side —
-// see MapCardPoster. Tapping a photo opens it full screen (`onImageClick`).
+// A portrait image (a poster) would cover the map, so with `portrait` it is
+// the slim bar too and the card shows the poster at the side — see
+// MapCardPoster. Tapping a photo opens it full screen (`onImageClick`).
 export default function MapCardHero({ image, color, icon, badge, badgeColor, onClose, portrait = false, onImageClick }) {
-  if (portrait) {
+  if (portrait || !image) {
     return (
       <div className="mc-hero is-slim">
         <div className="mc-grab" aria-hidden="true" />
@@ -21,16 +20,13 @@ export default function MapCardHero({ image, color, icon, badge, badgeColor, onC
   }
   return (
     <div
-      className={`mc-hero ${image ? 'has-image' : 'is-banner'}`}
-      style={image
-        ? { backgroundImage: `url(${image})` }
-        : { background: `linear-gradient(135deg, ${color}38, ${color}14 60%, var(--card))` }}
+      className="mc-hero has-image"
+      style={{ backgroundImage: `url(${image})` }}
     >
-      {image && onImageClick && (
+      {onImageClick && (
         <button type="button" className="mc-hero-tap" onClick={onImageClick} aria-label="View the full image" />
       )}
       <div className="mc-grab" aria-hidden="true" />
-      {!image && <span className="mc-hero-icon" aria-hidden="true">{icon}</span>}
       <button className="mc-close" onClick={onClose} aria-label="Close">✕</button>
       {badge && (
         <span className="mc-badge" style={{ background: badgeColor || color }}>

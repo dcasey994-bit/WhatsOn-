@@ -129,7 +129,8 @@
   `opening_hours` is only a fallback until a venue sets the week.
 - **Map cards** (tap a pin): `MapEventSheet`, `MapVenueEventsSheet`,
   `MapVenueSheet`, sharing `MapCardHero` + `map-card.css` — the photo (event's,
-  else the venue's cover, else a banner in the category colour with its icon),
+  else the venue's cover; with neither, no picture, just a slim row with the
+  type label and ✕ — owner's choice),
   area from the postcode (`src/lib/area.js`), date · time · price, tags. Event
   queries join the venue's cover and times for this.
 - **Auth emails** go through **Resend** (custom SMTP in Supabase → `smtp.resend.com`,
