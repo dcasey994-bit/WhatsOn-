@@ -37,7 +37,8 @@ export const EMPTY = Object.freeze({
   specialDuring: false, // events: a special on when the event starts
 })
 
-export const TIME_OPTIONS = [['day', 'Daytime'], ['evening', 'Evening'], ['late', 'Late (after 22:00)']]
+// The hours are timeBand()'s, below: by when the event starts.
+export const TIME_OPTIONS = [['day', 'Daytime (before 17:00)'], ['evening', 'Evening (17:00–22:00)'], ['late', 'Late (after 22:00)']]
 export const PRICE_OPTIONS = [['free', 'Free only'], [5, 'Up to £5'], [10, 'Up to £10'], [20, 'Up to £20']]
 export const ENTRY_OPTIONS = [['walkin', 'Walk-in'], ['tickets', 'Tickets']]
 export const DISTANCE_OPTIONS = [[1, '1 km'], [2, '2 km'], [5, '5 km']]
