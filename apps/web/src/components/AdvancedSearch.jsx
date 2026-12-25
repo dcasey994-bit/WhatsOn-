@@ -162,6 +162,12 @@ export default function AdvancedSearch({ mode, onClose, countFor, venueTypes, lo
           <button type="button" className="adv-reset" onClick={() => setD(EMPTY)}>Reset</button>
         </header>
 
+        {/* Always in view, above the sections (owner's choice). */}
+        <div className="adv-chips adv-top">
+          <Toggle on={d.savedVenues} onChange={savedVenues => set({ savedVenues })}>♥ Saved venues</Toggle>
+          {ev && <Toggle on={d.hideGoing} onChange={hideGoing => set({ hideGoing })}>Hide events I'm going to</Toggle>}
+        </div>
+
         <div className="adv-scroll">
           {ev && (
             <Section title="When" open={open.when} onToggle={() => toggle('when')}
@@ -255,14 +261,6 @@ export default function AdvancedSearch({ mode, onClose, countFor, venueTypes, lo
               {ev
                 ? <Toggle on={d.specialDuring} onChange={specialDuring => set({ specialDuring })}>🍹 A special on during the event</Toggle>
                 : <Toggle on={d.specialNow} onChange={specialNow => set({ specialNow })}>🍹 A special on right now</Toggle>}
-            </div>
-          </Section>
-
-          <Section title="More" open={open.more} onToggle={() => toggle('more')}
-            count={(d.savedVenues ? 1 : 0) + (ev && d.hideGoing ? 1 : 0)}>
-            <div className="adv-chips">
-              <Toggle on={d.savedVenues} onChange={savedVenues => set({ savedVenues })}>♥ Only venues I've saved</Toggle>
-              {ev && <Toggle on={d.hideGoing} onChange={hideGoing => set({ hideGoing })}>Hide events I'm going to</Toggle>}
             </div>
           </Section>
         </div>
