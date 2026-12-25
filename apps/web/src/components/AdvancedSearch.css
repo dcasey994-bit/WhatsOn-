@@ -4,7 +4,8 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  min-width: 44px;
   padding: 6px 12px;
   border-radius: 20px;
   border: 1px solid var(--border);
@@ -30,7 +31,7 @@
   margin: 10px 16px 0;
 }
 .search-row .search-bar { flex: 1; margin: 0; min-width: 0; }
-.search-row .adv-button { border-radius: 12px; padding: 0 12px; }
+.search-row .adv-button { border-radius: 12px; min-width: 46px; font-size: 18px; }
 
 .adv-summary {
   display: flex;
@@ -189,24 +190,32 @@
   color: var(--accent);
 }
 
-.adv-dates { display: flex; gap: 10px; margin-top: 10px; }
-.adv-dates label {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-.adv-dates input {
-  padding: 9px 10px;
-  border-radius: 10px;
+.adv-date-row { display: flex; align-items: center; gap: 8px; }
+.adv-date {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--text);
-  font-size: 14px;
-  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
 }
+.adv-date.is-on { background: var(--accent-bg); border-color: var(--accent); }
+.adv-date:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.adv-date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.adv-date-clear { width: 40px; height: 44px; color: var(--text-muted); font-size: 15px; }
 
 .adv-location {
   padding: 9px 12px;

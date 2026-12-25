@@ -97,7 +97,7 @@ export default function BrowsePage() {
 
   // Tapping a day hands the dates back to the day picker.
   function pickDay(d) {
-    if (ownsDates(adv)) updateAdvanced({ dates: null, from: '', to: '', weekdays: [] })
+    if (ownsDates(adv)) updateAdvanced({ dates: null })
     setDay(d)
   }
 

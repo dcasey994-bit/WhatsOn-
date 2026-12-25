@@ -192,12 +192,13 @@
 - Shown as chips on event and venue pages (`TagChips` — tapping one opens
   Browse filtered to it) and on the map cards. The search box matches them
   and their everyday words (`words` in tags.js), every word typed must match.
-- **Advanced search** (`AdvancedSearch.jsx`, `data/advancedSearch.js`): the 🔍
-  Advanced button — beside the search box on Browse, first in the filter row on
+- **Advanced search** (`AdvancedSearch.jsx`, `data/advancedSearch.js`): a 🔍
+  button with no text (owner's choice), green when filters are on — beside the search box on Browse, first in the filter row on
   Discover. Filters are held in memory (kept while the app is open, reset next
   open), shared by both pages, applied on the phone to the loaded events.
-  Within a section choices are OR, sections AND, venue features AND. When it
-  sets dates the day strip steps aside; tapping a day hands them back.
+  Within a section choices are OR, sections AND, venue features AND. Its date is
+  one picked day, today or later; then the day strip steps aside, and tapping a
+  day there hands it back.
   No quick-filter chips (owner's choice). Demo venues/events are tagged for App Review.
 
 ## Food & Drink Specials

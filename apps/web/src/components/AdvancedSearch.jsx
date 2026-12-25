@@ -3,14 +3,16 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   EMPTY, getAdvanced, setAdvanced, activeCount, summary, updateAdvanced, resetAdvanced,
-  DATE_OPTIONS, TIME_OPTIONS, PRICE_OPTIONS, ENTRY_OPTIONS, DISTANCE_OPTIONS, DAYS, DAY_SHORT,
+  shortDate, TIME_OPTIONS, PRICE_OPTIONS, ENTRY_OPTIONS, DISTANCE_OPTIONS,
 } from '../data/advancedSearch.js'
+import { todayKey } from '../data/dateFilter.js'
 import { CATEGORIES } from '../data/events.js'
 import { EVENT_TAGS, VENUE_FEATURES, FEATURE_GROUPS } from '../data/tags.js'
 import { SPECIAL_KINDS } from '../data/specials.js'
 import './AdvancedSearch.css'
 
-// The button that opens Advanced search, with how many filters are on.
+// The button that opens Advanced search: only the 🔍 (owner's choice), green when
+// filters are on. AdvancedSummary says which.
 export function AdvancedButton({ state, mode, onClick, className = '' }) {
   const n = activeCount(state, mode)
   return (
@@ -19,8 +21,9 @@ export function AdvancedButton({ state, mode, onClick, className = '' }) {
       className={`adv-button ${n ? 'is-on' : ''} ${className}`}
       onClick={onClick}
       aria-label={n ? `Advanced search, ${n} on` : 'Advanced search'}
+      title="Advanced search"
     >
-      <span aria-hidden="true">🔍</span> Advanced{n ? ` (${n})` : ''}
+      <span aria-hidden="true">🔍</span>
     </button>
   )
 }
@@ -62,6 +65,29 @@ function Chips({ options, value, onChange, multi = false }) {
           </button>
         )
       })}
+    </div>
+  )
+}
+
+// One day, today or later. The phone's own date picker sits invisibly over a
+// button of ours, because an empty date box is blank on iPhones.
+function DatePick({ value, onChange }) {
+  const day = value && value !== 'any' ? value : ''
+  const today = todayKey()
+  return (
+    <div className="adv-date-row">
+      <label className={`adv-date ${day ? 'is-on' : ''}`}>
+        <span aria-hidden="true">📅 {day ? shortDate(day) : 'Pick a date'}</span>
+        <input
+          type="date"
+          aria-label="Pick a date"
+          min={today}
+          value={day}
+          onClick={e => { try { e.currentTarget.showPicker() } catch { /* it opens by itself */ } }}
+          onChange={e => onChange(e.target.value >= today ? e.target.value : null)}
+        />
+      </label>
+      {day && <button type="button" className="adv-date-clear" onClick={() => onChange(null)} aria-label="Clear the date">✕</button>}
     </div>
   )
 }
@@ -140,21 +166,12 @@ export default function AdvancedSearch({ mode, onClose, countFor, areas, venueTy
         <div className="adv-scroll">
           {ev && (
             <Section title="When" open={open.when} onToggle={() => toggle('when')}
-              count={n({ dates: d.dates, from: d.from, to: d.to, weekdays: d.weekdays, times: d.times })}>
-              <Row label="Date" hint={d.dates ? null : 'none picked = the day chosen on the page'}>
-                <Chips options={DATE_OPTIONS} value={d.dates} onChange={dates => set({ dates })} />
-                {d.dates === 'pick' && (
-                  <div className="adv-dates">
-                    <label>From<input type="date" value={d.from} onChange={e => set({ from: e.target.value })} /></label>
-                    <label>To<input type="date" value={d.to} min={d.from || undefined} onChange={e => set({ to: e.target.value })} /></label>
-                  </div>
-                )}
+              count={n({ dates: d.dates, times: d.times })}>
+              <Row label="Date">
+                <DatePick value={d.dates} onChange={dates => set({ dates })} />
               </Row>
               <Row label="Time">
                 <Chips multi options={TIME_OPTIONS} value={d.times} onChange={times => set({ times })} />
-              </Row>
-              <Row label="Day of the week" hint="e.g. every Thursday">
-                <Chips multi options={DAYS.map(k => [k, DAY_SHORT[k]])} value={d.weekdays} onChange={weekdays => set({ weekdays })} />
               </Row>
             </Section>
           )}

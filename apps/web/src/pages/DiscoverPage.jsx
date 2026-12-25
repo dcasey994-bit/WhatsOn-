@@ -370,7 +370,7 @@ export default function DiscoverPage() {
             active={ownsDates(adv) ? null : day}
             onChange={d => {
               // Tapping a day hands the dates back to the day picker.
-              if (ownsDates(adv)) updateAdvanced({ dates: null, from: '', to: '', weekdays: [] })
+              if (ownsDates(adv)) updateAdvanced({ dates: null })
               setDay(d); setSelected(null); setSelectedGroup(null)
             }}
           />

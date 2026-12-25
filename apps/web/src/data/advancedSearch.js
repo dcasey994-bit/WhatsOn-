@@ -11,16 +11,14 @@ import { todayKey } from './dateFilter.js'
 import { resolveVenueType } from './venueTypes.js'
 import { areaFromAddress } from '../lib/area.js'
 import { distanceKm } from './location.js'
-import { dayKeyOf, openAt, opensLate, DAYS, DAY_SHORT } from './openingHours.js'
+import { dayKeyOf, openAt, opensLate } from './openingHours.js'
 import { endsNextDay } from './eventTime.js'
 import { tagInfo, featureInfo } from './tags.js'
 import { getSavedVenueIds, isGoing } from './savedStore.js'
 import { kindInfo, onNowFor, duringFor } from './specials.js'
 
 export const EMPTY = Object.freeze({
-  dates: null,        // null = the page's day picker | 'today' | 'tomorrow' | 'weekend' | 'week' | 'any' | 'pick'
-  from: '', to: '',   // for 'pick'
-  weekdays: [],       // ['thu'] — "every Thursday"
+  dates: null,        // null = the page's day picker | '2027-01-08' = that day | 'any' (from tapping a tag)
   times: [],          // 'day' | 'evening' | 'late'
   tags: [],
   areas: [],
@@ -39,10 +37,6 @@ export const EMPTY = Object.freeze({
   specialDuring: false, // events: a special on when the event starts
 })
 
-export const DATE_OPTIONS = [
-  ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend'],
-  ['week', 'Next 7 days'], ['any', 'Any date'], ['pick', 'Pick dates'],
-]
 export const TIME_OPTIONS = [['day', 'Daytime'], ['evening', 'Evening'], ['late', 'Late (after 22:00)']]
 export const PRICE_OPTIONS = [['free', 'Free only'], [5, 'Up to £5'], [10, 'Up to £10'], [20, 'Up to £20']]
 export const ENTRY_OPTIONS = [['walkin', 'Walk-in'], ['tickets', 'Tickets']]
@@ -67,53 +61,27 @@ export function useAdvanced() {
 }
 
 // The filters that apply in each view. Venues have no dates, prices or tags.
-const EVENT_ONLY = ['dates', 'weekdays', 'times', 'tags', 'price', 'entry', 'offer', 'food', 'hideGoing', 'specialDuring']
+const EVENT_ONLY = ['dates', 'times', 'tags', 'price', 'entry', 'offer', 'food', 'hideGoing', 'specialDuring']
 const VENUE_ONLY = ['specialNow']
 
 function isSet(s, k) {
   const v = s[k]
-  if (k === 'dates') return v !== null && (v !== 'pick' || Boolean(s.from || s.to))
   return Array.isArray(v) ? v.length > 0 : v !== null && v !== false
 }
 
 // How many filters are on, for the button: "Advanced (3)".
 export function activeCount(s, mode = 'events') {
   return Object.keys(EMPTY)
-    .filter(k => k !== 'from' && k !== 'to')
     .filter(k => mode === 'events' ? !VENUE_ONLY.includes(k) : !EVENT_ONLY.includes(k))
     .reduce((n, k) => n + (isSet(s, k) ? (Array.isArray(s[k]) ? s[k].length : 1) : 0), 0)
 }
 
 // True when Advanced search picks the dates, so the page's day picker steps aside.
 export function ownsDates(s) {
-  return isSet(s, 'dates') || s.weekdays.length > 0
+  return isSet(s, 'dates')
 }
 
 // ── Matching ───────────────────────────────────────────────────────────────
-
-function addDays(key, n) {
-  const d = new Date(`${key}T00:00:00`)
-  d.setDate(d.getDate() + n)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-function inDates(dateKey, s) {
-  const today = todayKey()
-  switch (s.dates) {
-    case 'today': return dateKey === today
-    case 'tomorrow': return dateKey === addDays(today, 1)
-    case 'week': return dateKey >= today && dateKey <= addDays(today, 6)
-    case 'weekend': {
-      // Friday to Sunday of this week (today onwards).
-      const dow = (new Date(`${today}T00:00:00`).getDay() + 6) % 7  // mon=0
-      const sunday = addDays(today, 6 - dow)
-      const friday = addDays(sunday, -2)
-      return dateKey >= (friday > today ? friday : today) && dateKey <= sunday
-    }
-    case 'pick': return (!s.from || dateKey >= s.from) && (!s.to || dateKey <= s.to)
-    default: return true
-  }
-}
 
 const mins = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
 
@@ -152,8 +120,7 @@ function venueMatches({ type, features, address, lat, lng, venueId }, s, coords,
 export function matchEvent(e, s, { coords, day, specials } = {}) {
   const dateKey = e.dateKey || todayKey()
   if (ownsDates(s)) {
-    if (!inDates(dateKey, s)) return false
-    if (s.weekdays.length && !s.weekdays.includes(dayKeyOf(dateKey))) return false
+    if (s.dates !== 'any' && dateKey !== s.dates) return false
   } else if (day && day !== 'all' && dateKey !== day) {
     return false
   }
@@ -190,8 +157,10 @@ export function matchVenue(v, s, { coords, specials } = {}) {
 const label = (options, v) => options.find(([k]) => k === v)?.[1]
 const without = (list, x) => list.filter(y => y !== x)
 
-function shortDate(key) {
-  return new Date(`${key}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+// "Fri 8 Jan"
+export function shortDate(key) {
+  return new Date(`${key}T00:00:00`)
+    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
 }
 
 // [{ id, text, clear: patch }]
@@ -199,12 +168,8 @@ export function summary(s, mode = 'events') {
   const out = []
   const ev = mode === 'events'
   if (ev && isSet(s, 'dates')) {
-    const text = s.dates === 'pick'
-      ? [s.from && shortDate(s.from), s.to && shortDate(s.to)].filter(Boolean).join(' – ')
-      : label(DATE_OPTIONS, s.dates)
-    out.push({ id: 'dates', text, clear: { dates: null, from: '', to: '' } })
+    out.push({ id: 'dates', text: s.dates === 'any' ? 'Any date' : shortDate(s.dates), clear: { dates: null } })
   }
-  if (ev) for (const d of s.weekdays) out.push({ id: `wd-${d}`, text: `${DAY_SHORT[d]}s`, clear: { weekdays: without(s.weekdays, d) } })
   if (ev) for (const t of s.times) out.push({ id: `t-${t}`, text: label(TIME_OPTIONS, t), clear: { times: without(s.times, t) } })
   if (ev) for (const t of s.tags) out.push({ id: `tag-${t}`, text: tagInfo(t)?.label || t, clear: { tags: without(s.tags, t) } })
   for (const a of s.areas) out.push({ id: `a-${a}`, text: a, clear: { areas: without(s.areas, a) } })
@@ -223,5 +188,3 @@ export function summary(s, mode = 'events') {
   if (ev && s.hideGoing) out.push({ id: 'going', text: 'Not going yet', clear: { hideGoing: false } })
   return out
 }
-
-export { DAYS, DAY_SHORT }
