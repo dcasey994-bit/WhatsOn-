@@ -3,13 +3,12 @@
 // is open, gone the next time it opens, because filters that quietly stick
 // around make people think nothing is on.
 //
-// Within a section, several choices mean either one (Clapham or Balham);
+// Within a section, several choices mean either one (Jazz or Acoustic);
 // different sections must all match. Venue features are the exception: a
 // venue must have every feature picked (Beer garden and Dog friendly).
 import { useSyncExternalStore } from 'react'
 import { todayKey } from './dateFilter.js'
 import { resolveVenueType } from './venueTypes.js'
-import { areaFromAddress } from '../lib/area.js'
 import { distanceKm } from './location.js'
 import { dayKeyOf, openAt, opensLate } from './openingHours.js'
 import { endsNextDay } from './eventTime.js'
@@ -21,7 +20,6 @@ export const EMPTY = Object.freeze({
   dates: null,        // null = the page's day picker | '2027-01-08' = that day | 'any' (from tapping a tag)
   times: [],          // 'morning' | 'afternoon' | 'evening' | 'late'
   tags: [],
-  areas: [],
   distance: null,     // km
   price: null,        // 'free' | 5 | 10 | 20
   entry: [],          // 'walkin' | 'tickets'
@@ -108,14 +106,13 @@ function near(lat, lng, s, coords) {
 }
 
 // What the filters say about the venue, shared by events and venues.
-function venueMatches({ type, features, address, lat, lng, venueId }, s, coords, specials) {
+function venueMatches({ type, features, lat, lng, venueId }, s, coords, specials) {
   if (s.specialKinds.length) {
     const list = specials?.get(String(venueId)) || []
     if (!list.some(sp => s.specialKinds.includes(sp.kind))) return false
   }
   if (s.venueTypes.length && !s.venueTypes.includes(resolveVenueType(type))) return false
   if (s.features.length && !s.features.every(f => (features || []).includes(f))) return false
-  if (s.areas.length && !s.areas.includes(areaFromAddress(address))) return false
   if (!near(lat, lng, s, coords)) return false
   if (s.savedVenues && !getSavedVenueIds().has(String(venueId))) return false
   return true
@@ -143,7 +140,7 @@ export function matchEvent(e, s, { coords, day, specials } = {}) {
   if (s.hideGoing && isGoing(e.id)) return false
   if (s.specialDuring && !duringFor(specials?.get(String(e.venueId)), dateKey, e.time)) return false
   return venueMatches({
-    type: e.venueType, features: e.features, address: e.address,
+    type: e.venueType, features: e.features,
     lat: e.lat, lng: e.lng, venueId: e.venueId,
   }, s, coords, specials)
 }
@@ -152,7 +149,7 @@ export function matchVenue(v, s, { coords, specials } = {}) {
   if (s.openLate && !opensLate(v.hours)) return false
   if (s.specialNow && !onNowFor(specials?.get(String(v.id)))) return false
   return venueMatches({
-    type: v.type, features: v.features, address: v.address,
+    type: v.type, features: v.features,
     lat: v.lat, lng: v.lng, venueId: v.id,
   }, s, coords, specials)
 }
@@ -177,7 +174,6 @@ export function summary(s, mode = 'events') {
   }
   if (ev) for (const t of s.times) out.push({ id: `t-${t}`, text: label(TIME_OPTIONS, t), clear: { times: without(s.times, t) } })
   if (ev) for (const t of s.tags) out.push({ id: `tag-${t}`, text: tagInfo(t)?.label || t, clear: { tags: without(s.tags, t) } })
-  for (const a of s.areas) out.push({ id: `a-${a}`, text: a, clear: { areas: without(s.areas, a) } })
   if (s.distance) out.push({ id: 'dist', text: `Within ${s.distance} km`, clear: { distance: null } })
   if (ev && s.price !== null) out.push({ id: 'price', text: label(PRICE_OPTIONS, s.price), clear: { price: null } })
   if (ev) for (const x of s.entry) out.push({ id: `e-${x}`, text: label(ENTRY_OPTIONS, x), clear: { entry: without(s.entry, x) } })

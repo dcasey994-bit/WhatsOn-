@@ -18,7 +18,6 @@ import './BrowsePage.css'
 import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
 import { useAdvanced, matchEvent, matchVenue, ownsDates, activeCount, updateAdvanced, resetAdvanced } from '../data/advancedSearch.js'
 import { useUserLocation } from '../data/location.js'
-import { areaFromAddress } from '../lib/area.js'
 import AdvancedSearch, { AdvancedButton, AdvancedSummary } from '../components/AdvancedSearch.jsx'
 import { track } from '../lib/analytics.js'
 import { useSpecialsByVenue } from '../data/specials.js'
@@ -83,11 +82,7 @@ export default function BrowsePage() {
     [venuesFor, adv]
   )
 
-  // For Advanced search: the areas there is something in.
-  const areas = useMemo(() => {
-    const list = mode === 'venues' ? venues.map(v => v.address) : events.map(e => e.address)
-    return [...new Set(list.map(areaFromAddress).filter(Boolean))].sort()
-  }, [mode, venues, events])
+  // For Advanced search: the venue types there is something in.
   const typesForAdvanced = useMemo(() => {
     const list = mode === 'venues' ? venues.map(v => v.type) : events.map(e => e.venueType)
     const present = new Set(list.filter(Boolean).map(resolveVenueType))
@@ -199,7 +194,6 @@ export default function BrowsePage() {
           mode={mode}
           onClose={() => setAdvOpen(false)}
           countFor={s => (showingVenues ? venuesFor(s) : eventsFor(s)).length}
-          areas={areas}
           venueTypes={typesForAdvanced}
           locationOn={Boolean(coords)}
           onRequestLocation={requestLocation}

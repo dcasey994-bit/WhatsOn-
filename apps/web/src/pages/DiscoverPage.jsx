@@ -32,7 +32,6 @@ import ErrorBanner from '../components/ErrorBanner.jsx'
 import './DiscoverPage.css'
 import { useWithoutHidden } from '../data/hiddenVenuesStore.js'
 import { useAdvanced, matchEvent, matchVenue, ownsDates, activeCount, updateAdvanced, resetAdvanced } from '../data/advancedSearch.js'
-import { areaFromAddress } from '../lib/area.js'
 import AdvancedSearch, { AdvancedButton, AdvancedSummary } from '../components/AdvancedSearch.jsx'
 import { useSpecialsByVenue } from '../data/specials.js'
 
@@ -285,11 +284,7 @@ export default function DiscoverPage() {
   )
   const filteredVenues = useMemo(() => venuesFor(adv), [venuesFor, adv])
 
-  // For Advanced search: the areas and venue types there is something in.
-  const areas = useMemo(() => {
-    const list = mapMode === 'venues' ? venues.map(v => v.address) : events.map(e => e.address)
-    return [...new Set(list.map(areaFromAddress).filter(Boolean))].sort()
-  }, [mapMode, venues, events])
+  // For Advanced search: the venue types there is something in.
   const typesForAdvanced = useMemo(() => {
     const list = mapMode === 'venues' ? venues.map(v => v.type) : events.map(e => e.venueType)
     const present = new Set(list.filter(Boolean).map(resolveVenueType))
@@ -591,7 +586,6 @@ export default function DiscoverPage() {
           mode={mapMode}
           onClose={() => { setAdvOpen(false); closeSheets() }}
           countFor={s => (mapMode === 'venues' ? venuesFor(s) : eventsFor(s)).length}
-          areas={areas}
           venueTypes={typesForAdvanced}
           locationOn={Boolean(coords)}
           onRequestLocation={requestLocation}

@@ -103,7 +103,7 @@ function Toggle({ on, onChange, children }) {
 function Section({ title, open, onToggle, count, children }) {
   return (
     <section className={`adv-section ${open ? 'is-open' : ''}`}>
-      <button type="button" className="adv-section-head" onClick={onToggle} aria-expanded={open}>
+      <button type="button" className="adv-section-head" onClick={onToggle} aria-expanded={Boolean(open)}>
         <span className="adv-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
         {title}
         {count > 0 && <span className="adv-section-count">{count}</span>}
@@ -127,9 +127,8 @@ function Row({ label, hint, children }) {
  * ← closes without applying.
  *
  * countFor(draft) → how many results the draft gives, for the live count.
- * areas: the areas the loaded events/venues are in, so no chip is a dead end.
  */
-export default function AdvancedSearch({ mode, onClose, countFor, areas, venueTypes, locationOn, onRequestLocation }) {
+export default function AdvancedSearch({ mode, onClose, countFor, venueTypes, locationOn, onRequestLocation }) {
   const ev = mode === 'events'
   const [d, setD] = useState(() => getAdvanced())
   const [open, setOpen] = useState(() => ev
@@ -148,7 +147,7 @@ export default function AdvancedSearch({ mode, onClose, countFor, areas, venueTy
     if (used.length) {
       track('filter_used', {
         filter: 'advanced', used, view: mode, found: count > 0,
-        tags: d.tags, features: d.features, areas: d.areas, specials: d.specialKinds,
+        tags: d.tags, features: d.features, specials: d.specialKinds,
       })
     }
     onClose()
@@ -195,12 +194,7 @@ export default function AdvancedSearch({ mode, onClose, countFor, areas, venueTy
           )}
 
           <Section title="Where" open={open.where} onToggle={() => toggle('where')}
-            count={d.areas.length + (d.distance ? 1 : 0)}>
-            {areas.length > 0 && (
-              <Row label="Area">
-                <Chips multi options={areas.map(a => [a, a])} value={d.areas} onChange={areas => set({ areas })} />
-              </Row>
-            )}
+            count={d.distance ? 1 : 0}>
             <Row label="Distance from me">
               {locationOn ? (
                 <Chips options={DISTANCE_OPTIONS} value={d.distance} onChange={distance => set({ distance })} />
