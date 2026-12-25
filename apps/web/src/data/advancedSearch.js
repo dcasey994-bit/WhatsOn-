@@ -19,7 +19,7 @@ import { kindInfo, onNowFor, duringFor } from './specials.js'
 
 export const EMPTY = Object.freeze({
   dates: null,        // null = the page's day picker | '2027-01-08' = that day | 'any' (from tapping a tag)
-  times: [],          // 'day' | 'evening' | 'late'
+  times: [],          // 'morning' | 'afternoon' | 'evening' | 'late'
   tags: [],
   areas: [],
   distance: null,     // km
@@ -38,7 +38,10 @@ export const EMPTY = Object.freeze({
 })
 
 // The hours are timeBand()'s, below: by when the event starts.
-export const TIME_OPTIONS = [['day', 'Daytime (before 17:00)'], ['evening', 'Evening (17:00–22:00)'], ['late', 'Late (after 22:00)']]
+export const TIME_OPTIONS = [
+  ['morning', 'Morning (before 12:00)'], ['afternoon', 'Afternoon (12:00–17:00)'],
+  ['evening', 'Evening (17:00–22:00)'], ['late', 'Late (after 22:00)'],
+]
 export const PRICE_OPTIONS = [['free', 'Free only'], [5, 'Up to £5'], [10, 'Up to £10'], [20, 'Up to £20']]
 export const ENTRY_OPTIONS = [['walkin', 'Walk-in'], ['tickets', 'Tickets']]
 export const DISTANCE_OPTIONS = [[1, '1 km'], [2, '2 km'], [5, '5 km']]
@@ -90,7 +93,8 @@ function timeBand(event) {
   const bands = new Set()
   if (!event.time) return bands
   const start = mins(event.time)
-  if (start < 17 * 60) bands.add('day')
+  if (start < 12 * 60) bands.add('morning')
+  else if (start < 17 * 60) bands.add('afternoon')
   else if (start < 22 * 60) bands.add('evening')
   if (start >= 22 * 60 || (event.endTime && (endsNextDay(event.time, event.endTime) || mins(event.endTime) >= 23 * 60 + 30))) {
     bands.add('late')
