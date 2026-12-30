@@ -4,6 +4,14 @@ What App Store Connect asks for on the version page, ready to paste. Limits
 are Apple's; each field here is within them. Kept in step with
 `docs/play-listing.md`, but iPhone wording (Sign in with Apple, no prices).
 
+**Name** (30 max; App Information → Name, editable only with a new version. It
+was "WhatsOnApp?" up to 1.0; the owner changed it with 1.1.13. The name under
+the icon is always WhatsOn?, from capacitor.config.json)
+
+```
+WhatsOn? - Local Events
+```
+
 **Promotional text** (170 max, can be changed any time without review)
 
 ```
